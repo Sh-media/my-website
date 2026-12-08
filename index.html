@@ -4320,6 +4320,20 @@
 
 
 
+            window._shLatestItems = items;
+
+            const shPromoteButtons = (it, idx) => {
+                if (!it || !it.url) return '';
+                const exists = Array.isArray(articles) && articles.some(a => a.url === it.url);
+                if (exists) {
+                    return `<div class="admin-only mt-1.5 flex items-center gap-1.5"><span class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded">✓ 메인 등록됨</span></div>`;
+                }
+                return `<div class="admin-only mt-1.5 flex items-center gap-1.5">
+                    <button type="button" onclick="promoteShMediaArticle(${idx}, 'major', event)" class="text-[10px] font-bold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 px-2 py-0.5 rounded transition cursor-pointer">+ 주요</button>
+                    <button type="button" onclick="promoteShMediaArticle(${idx}, 'latest', event)" class="text-[10px] font-bold text-brand-700 bg-brand-50 hover:bg-brand-100 border border-brand-200 px-2 py-0.5 rounded transition cursor-pointer">+ 추천</button>
+                </div>`;
+            };
+
             const leftHtml = `
 
 
@@ -4345,6 +4359,7 @@
 
 
                         ${it0.summary ? `<span class="sh-left-lead-summary line-clamp-2">${escapeHtml(it0.summary)}</span>` : ''}
+                        ${shPromoteButtons(it0, 0)}
 
 
 
@@ -4369,6 +4384,7 @@
 
 
                             ${it1.summary ? `<span class="sh-sub-summary line-clamp-1">${escapeHtml(it1.summary)}</span>` : ''}
+                            ${shPromoteButtons(it1, 1)}
 
 
 
@@ -4401,6 +4417,7 @@
 
 
                             ${it2.summary ? `<span class="sh-sub-summary line-clamp-1">${escapeHtml(it2.summary)}</span>` : ''}
+                            ${shPromoteButtons(it2, 2)}
 
 
 
@@ -4453,6 +4470,7 @@
 
 
                             ${it3.summary ? `<span class="sh-center-summary line-clamp-3">${escapeHtml(it3.summary)}</span>` : ''}
+                            ${shPromoteButtons(it3, 3)}
 
 
 
@@ -4501,6 +4519,7 @@
 
 
                                 ${item.summary ? `<span class="sh-right-summary line-clamp-1">${escapeHtml(item.summary)}</span>` : ''}
+                                ${shPromoteButtons(item, idx + 4)}
 
 
 
@@ -4533,6 +4552,37 @@
 
 
             grid.innerHTML = leftHtml + centerHtml + rightHtml;
+
+        window.promoteShMediaArticle = function(idx, target, ev) {
+            if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+            if (!isAdmin) return;
+            const item = (window._shLatestItems || [])[idx];
+            if (!item || !item.url) return;
+            if (articles.some(a => a.url === item.url)) {
+                showToast('이미 메인창에 등록된 기사입니다.');
+                return;
+            }
+            const isMajor = target === 'major';
+            const newArticle = {
+                id: 'art-' + Date.now(),
+                press: '시흥미디어',
+                title: item.title || '제목 없음',
+                url: item.url,
+                thumbnail: item.thumbnail || '',
+                category: '정치ㅣ행정',
+                date: new Date().toISOString().split('T')[0],
+                summary: item.summary || '시흥미디어 원문 기사에서 상세 내용을 확인해보세요.',
+                isFeatured: false,
+                isMajor: isMajor
+            };
+            articles.unshift(newArticle);
+            saveArticles();
+            renderAll();
+            if (window._shLatestItems && window._shLatestItems.length) {
+                renderShMediaGrid(window._shLatestItems);
+            }
+            showToast(isMajor ? '주요뉴스로 등록했습니다. (GitHub 자동 저장)' : '추천뉴스로 등록했습니다. (GitHub 자동 저장)');
+        };
 
 
 
