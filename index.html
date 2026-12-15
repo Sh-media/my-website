@@ -1679,18 +1679,13 @@
 
 
                     <button onclick="openManageModal()" class="admin-only inline-flex items-center gap-2 bg-brand-700 hover:bg-brand-800 text-white px-4 py-2.5 rounded-lg text-sm font-semibold transition shadow-sm">
-
-
-
                         <i class="fa-solid fa-plus"></i>
-
-
-
                         <span class="hidden sm:inline">기사 관리 / 추가</span>
-
-
-
                     </button>
+                    <a href="https://github.com/Sh-media/my-website" target="_blank" rel="noopener noreferrer" title="GitHub 홈페이지 저장소(Sh-media/my-website) 관리 바로가기" class="admin-only inline-flex items-center gap-1.5 bg-slate-800 hover:bg-slate-900 text-white px-3.5 py-2.5 rounded-lg text-sm font-semibold transition shadow-sm">
+                        <i class="fa-brands fa-github"></i>
+                        <span class="hidden sm:inline">GitHub 관리</span>
+                    </a>
 
 
 
@@ -4216,23 +4211,15 @@
 
 
 
-        function renderShMediaArticles(items = shMediaItems, note = '') {
-
-
+        function renderShMediaArticles(items = shMediaItems, note = null) {
 
             const grid = document.getElementById('shMediaGridArticles');
 
-
-
             if (!grid) return;
-
-
 
             const statusEl = document.getElementById('shMediaStatus');
 
-
-
-            if (statusEl) statusEl.textContent = note;
+            if (statusEl && note !== null && note !== undefined) statusEl.textContent = note;
 
 
 
@@ -4322,11 +4309,14 @@
 
             window._shLatestItems = items;
 
+            const normShUrl = u => String(u || '').trim().replace(/\/+$/, '');
             const shPromoteButtons = (it, idx) => {
                 if (!it || !it.url) return '';
-                const exists = Array.isArray(articles) && articles.some(a => a.url === it.url);
-                if (exists) {
-                    return `<div class="admin-only mt-1.5 flex items-center gap-1.5"><span class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded">✓ 메인 등록됨</span></div>`;
+                const targetUrl = normShUrl(it.url);
+                const matched = Array.isArray(articles) ? articles.find(a => normShUrl(a.url) === targetUrl) : null;
+                if (matched) {
+                    const label = matched.isMajor ? '✓ 주요 등록됨' : '✓ 추천 등록됨';
+                    return `<div class="admin-only mt-1.5 flex items-center gap-1.5"><span class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded">${label}</span></div>`;
                 }
                 return `<div class="admin-only mt-1.5 flex items-center gap-1.5">
                     <button type="button" onclick="promoteShMediaArticle(${idx}, 'major', event)" class="text-[10px] font-bold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 px-2 py-0.5 rounded transition cursor-pointer">+ 주요</button>
@@ -4578,9 +4568,6 @@
             articles.unshift(newArticle);
             saveArticles();
             renderAll();
-            if (window._shLatestItems && window._shLatestItems.length) {
-                renderShMediaGrid(window._shLatestItems);
-            }
             showToast(isMajor ? '주요뉴스로 등록했습니다. (GitHub 자동 저장)' : '추천뉴스로 등록했습니다. (GitHub 자동 저장)');
         };
 
@@ -7586,7 +7573,9 @@ async function loadSiheungWeather() {
 
             initTicker();
 
-
+            if (typeof renderShMediaArticles === 'function' && Array.isArray(shMediaItems) && shMediaItems.length) {
+                renderShMediaArticles(shMediaItems, null);
+            }
 
         }
 
