@@ -1,0 +1,10 @@
+{
+  "name": "시흥미디어 - 시흥시 뉴스큐레이션",
+  "short_name": "시흥미디어",
+  "description": "시흥시 관련 뉴스큐레이션 새 기사 알림 및 모아보기",
+  "start_url": "/my-website/",
+  "scope": "/my-website/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1e3a8a"
+}

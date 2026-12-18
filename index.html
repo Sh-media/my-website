@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 
 
 
@@ -1580,7 +1580,32 @@
 
     </style>
 
-
+    <!-- PWA & OneSignal Web Push -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#1e3a8a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="시흥미디어">
+    <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+    <script>
+        window.OneSignalDeferred = window.OneSignalDeferred || [];
+        OneSignalDeferred.push(async function(OneSignal) {
+            try {
+                await OneSignal.init({
+                    appId: "de1e3f49-07ea-4df7-905c-c9df5ade3aed",
+                    safari_web_id: "web.onesignal.auto.2510e921-2066-4b3b-be25-8e0e09bd836c",
+                    serviceWorkerPath: "OneSignalSDKWorker.js",
+                    serviceWorkerParam: { scope: "/my-website/" },
+                    notifyButton: { enable: false }
+                });
+                if (typeof window.syncSubscribeStateFromOneSignal === 'function') {
+                    window.syncSubscribeStateFromOneSignal(OneSignal);
+                }
+            } catch (err) {
+                console.warn('OneSignal init:', err);
+            }
+        });
+    </script>
 
 </head>
 
@@ -1675,6 +1700,12 @@
 
 
                 <div class="flex items-center gap-2 sm:gap-3">
+
+                    <button id="curationSubscribeBtn" onclick="handleCurationSubscribeClick()" title="시흥시 뉴스큐레이션 구독 및 새 기사 알람" class="relative inline-flex items-center gap-1.5 bg-brand-50 hover:bg-brand-100 text-brand-800 border border-brand-200 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition shadow-xs">
+                        <i id="curationSubscribeIcon" class="fa-regular fa-bell"></i>
+                        <span id="curationSubscribeLabel">구독</span>
+                        <span id="curationNewBadge" class="hidden ml-0.5 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-extrabold leading-none animate-pulse">N</span>
+                    </button>
 
 
 
@@ -1839,7 +1870,11 @@
 
             <div class="flex-grow border-t-2 border-slate-900"></div>
 
-
+            <button id="curationInlineSubBtn" onclick="handleCurationSubscribeClick()" class="relative shrink-0 inline-flex items-center gap-1.5 bg-white hover:bg-brand-50 text-slate-700 hover:text-brand-800 border border-slate-300 hover:border-brand-300 px-2.5 py-1 rounded-full text-xs font-semibold transition">
+                <i id="curationInlineSubIcon" class="fa-regular fa-bell text-brand-700"></i>
+                <span id="curationInlineSubLabel">큐레이션 구독</span>
+                <span id="curationInlineNewBadge" class="hidden inline-flex items-center justify-center min-w-[16px] h-[16px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-extrabold leading-none">N</span>
+            </button>
 
         </div>
 
@@ -12457,17 +12492,300 @@ function cancelBannerEdit() {
 
         }
 
-
-
     </script>
 
+    <!-- 시흥시 뉴스큐레이션 구독 & 새 기사 모달 -->
+    <div id="curationSubModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4" onclick="if(event.target===this) closeCurationSubModal()">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-xl w-full max-h-[85vh] flex flex-col overflow-hidden border border-slate-200">
+            <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 bg-slate-50">
+                <div class="flex items-center gap-2.5">
+                    <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-brand-700 text-white">
+                        <i class="fa-solid fa-bell text-sm"></i>
+                    </span>
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900">시흥시 뉴스큐레이션 구독</h3>
+                        <p id="curationSubStatusText" class="text-xs text-slate-500">새 기사가 올라오면 PC·폰 알림과 N 배지로 알려드립니다.</p>
+                    </div>
+                </div>
+                <button onclick="closeCurationSubModal()" class="text-slate-400 hover:text-slate-700 w-8 h-8 rounded-lg flex items-center justify-center">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
 
+            <div id="curationIosHint" class="hidden mx-5 mt-4 p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 leading-relaxed">
+                <strong><i class="fa-brands fa-apple mr-1"></i>아이폰(iOS) 푸시 알림 안내:</strong><br>
+                사파리 하단/상단 <strong>공유 버튼(⬆️) → '홈 화면에 추가'</strong>로 아이콘을 만든 뒤, 홈 화면에서 열어 구독을 누르면 폰 잠금화면 알림을 받을 수 있습니다.
+            </div>
+
+            <div class="px-5 py-3 border-b border-slate-100 flex items-center justify-between gap-2 bg-white">
+                <span class="text-xs font-semibold text-slate-600">최근 큐레이션 기사</span>
+                <div class="flex items-center gap-2">
+                    <button onclick="markAllCurationRead(true)" class="text-xs font-semibold text-brand-700 hover:text-brand-900 px-2.5 py-1 rounded-md hover:bg-brand-50 transition">
+                        모두 읽음(N 해제)
+                    </button>
+                    <button id="curationTogglePushBtn" onclick="toggleCurationSubscription()" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-brand-700 hover:bg-brand-800 text-white transition">
+                        알림 받기
+                    </button>
+                </div>
+            </div>
+
+            <div id="curationSubList" class="flex-1 overflow-y-auto divide-y divide-slate-100 px-5 py-2"></div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            const SUB_KEY = 'smd_curation_subscribed_v1';
+            const SEEN_KEY = 'smd_curation_seen_ids_v1';
+
+            function getSeenIds() {
+                try {
+                    const raw = localStorage.getItem(SEEN_KEY);
+                    const arr = raw ? JSON.parse(raw) : null;
+                    return Array.isArray(arr) ? arr : null;
+                } catch (e) { return null; }
+            }
+
+            function saveSeenIds(ids) {
+                try { localStorage.setItem(SEEN_KEY, JSON.stringify(ids)); } catch (e) {}
+            }
+
+            function isSubscribed() {
+                return localStorage.getItem(SUB_KEY) === '1';
+            }
+
+            function getCurrentArticles() {
+                return (typeof articles !== 'undefined' && Array.isArray(articles)) ? articles : [];
+            }
+
+            function getUnseenCount() {
+                if (!isSubscribed()) return 0;
+                const list = getCurrentArticles();
+                if (!list.length) return 0;
+                const seen = getSeenIds();
+                if (!seen) return 0;
+                const seenSet = new Set(seen);
+                return list.filter(a => a && a.id && !seenSet.has(a.id)).length;
+            }
+
+            window.updateCurationSubscribeUI = function() {
+                const sub = isSubscribed();
+                const unseen = getUnseenCount();
+
+                const btn = document.getElementById('curationSubscribeBtn');
+                const icon = document.getElementById('curationSubscribeIcon');
+                const label = document.getElementById('curationSubscribeLabel');
+                const badge = document.getElementById('curationNewBadge');
+
+                const inBtn = document.getElementById('curationInlineSubBtn');
+                const inIcon = document.getElementById('curationInlineSubIcon');
+                const inLabel = document.getElementById('curationInlineSubLabel');
+                const inBadge = document.getElementById('curationInlineNewBadge');
+
+                if (btn && icon && label && badge) {
+                    if (sub) {
+                        btn.className = 'relative inline-flex items-center gap-1.5 bg-brand-700 hover:bg-brand-800 text-white border border-brand-700 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition shadow-xs';
+                        icon.className = 'fa-solid fa-bell';
+                        label.textContent = '구독중';
+                    } else {
+                        btn.className = 'relative inline-flex items-center gap-1.5 bg-brand-50 hover:bg-brand-100 text-brand-800 border border-brand-200 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition shadow-xs';
+                        icon.className = 'fa-regular fa-bell';
+                        label.textContent = '구독';
+                    }
+                    if (unseen > 0) {
+                        badge.textContent = unseen > 1 ? ('N ' + unseen) : 'N';
+                        badge.classList.remove('hidden');
+                    } else {
+                        badge.classList.add('hidden');
+                    }
+                }
+
+                if (inBtn && inIcon && inLabel && inBadge) {
+                    if (sub) {
+                        inIcon.className = 'fa-solid fa-bell text-brand-700';
+                        inLabel.textContent = '큐레이션 구독중';
+                    } else {
+                        inIcon.className = 'fa-regular fa-bell text-brand-700';
+                        inLabel.textContent = '큐레이션 구독';
+                    }
+                    if (unseen > 0) {
+                        inBadge.textContent = 'N';
+                        inBadge.classList.remove('hidden');
+                    } else {
+                        inBadge.classList.add('hidden');
+                    }
+                }
+
+                const toggleBtn = document.getElementById('curationTogglePushBtn');
+                const statusTxt = document.getElementById('curationSubStatusText');
+                if (toggleBtn && statusTxt) {
+                    if (sub) {
+                        toggleBtn.textContent = '구독 해지';
+                        toggleBtn.className = 'text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 transition';
+                        statusTxt.textContent = unseen > 0
+                            ? ('새 큐레이션 기사 ' + unseen + '건이 올라왔습니다.')
+                            : '시흥시 뉴스큐레이션 알림을 구독 중입니다.';
+                    } else {
+                        toggleBtn.textContent = '구독 시작하기';
+                        toggleBtn.className = 'text-xs font-semibold px-3 py-1.5 rounded-lg bg-brand-700 hover:bg-brand-800 text-white transition';
+                        statusTxt.textContent = '새 기사가 올라오면 PC·폰 알림과 N 배지로 알려드립니다.';
+                    }
+                }
+            };
+
+            window.syncSubscribeStateFromOneSignal = function(OneSignal) {
+                try {
+                    if (OneSignal && OneSignal.User && OneSignal.User.PushSubscription && OneSignal.User.PushSubscription.optedIn) {
+                        localStorage.setItem(SUB_KEY, '1');
+                        if (!getSeenIds()) {
+                            saveSeenIds(getCurrentArticles().map(a => a.id).filter(Boolean));
+                        }
+                        window.updateCurationSubscribeUI();
+                    }
+                } catch (e) {}
+            };
+
+            async function enablePushSubscription() {
+                localStorage.setItem(SUB_KEY, '1');
+                if (!getSeenIds()) {
+                    saveSeenIds(getCurrentArticles().map(a => a.id).filter(Boolean));
+                }
+
+                const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+                const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+                const iosHint = document.getElementById('curationIosHint');
+                if (iosHint) {
+                    iosHint.classList.toggle('hidden', !(isIOS && !isStandalone));
+                }
+
+                if (window.OneSignalDeferred) {
+                    window.OneSignalDeferred.push(async function(OneSignal) {
+                        try {
+                            await OneSignal.Notifications.requestPermission();
+                            if (OneSignal.User && typeof OneSignal.User.addTag === 'function') {
+                                OneSignal.User.addTag('curation', 'siheung');
+                            }
+                        } catch (e) {
+                            console.warn('Push permission:', e);
+                        }
+                    });
+                }
+                window.updateCurationSubscribeUI();
+                if (typeof showToast === 'function') {
+                    showToast('시흥시 뉴스큐레이션 구독이 활성화되었습니다!');
+                }
+            }
+
+            window.toggleCurationSubscription = async function() {
+                if (isSubscribed()) {
+                    localStorage.removeItem(SUB_KEY);
+                    if (window.OneSignalDeferred) {
+                        window.OneSignalDeferred.push(async function(OneSignal) {
+                            try {
+                                if (OneSignal.User && OneSignal.User.PushSubscription) {
+                                    await OneSignal.User.PushSubscription.optOut();
+                                }
+                            } catch (e) {}
+                        });
+                    }
+                    window.updateCurationSubscribeUI();
+                    if (typeof showToast === 'function') showToast('뉴스큐레이션 구독이 해지되었습니다.');
+                } else {
+                    await enablePushSubscription();
+                }
+                renderCurationModalList();
+            };
+
+            window.markAllCurationRead = function(withToast) {
+                const ids = getCurrentArticles().map(a => a.id).filter(Boolean);
+                saveSeenIds(ids);
+                window.updateCurationSubscribeUI();
+                renderCurationModalList();
+                if (withToast && typeof showToast === 'function') {
+                    showToast('모든 큐레이션 기사를 읽음 처리했습니다.');
+                }
+            };
+
+            function renderCurationModalList() {
+                const box = document.getElementById('curationSubList');
+                if (!box) return;
+                const list = getCurrentArticles().slice().sort((a, b) => (a.latestOrder ?? 9999) - (b.latestOrder ?? 9999));
+                const seen = new Set(getSeenIds() || []);
+                const sub = isSubscribed();
+
+                if (!list.length) {
+                    box.innerHTML = '<div class="py-10 text-center text-sm text-slate-400">등록된 큐레이션 기사가 없습니다.</div>';
+                    return;
+                }
+
+                box.innerHTML = list.slice(0, 20).map(a => {
+                    const isNew = sub && a.id && !seen.has(a.id);
+                    const safeTitle = String(a.title || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                    const safePress = String(a.press || '시흥미디어').replace(/</g, '&lt;');
+                    const safeDate = String(a.date || '').replace(/</g, '&lt;');
+                    const safeUrl = String(a.url || '#').replace(/"/g, '&quot;');
+                    return `
+                        <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" onclick="markAllCurationRead(false)" class="flex items-start justify-between gap-3 py-3 hover:bg-slate-50 -mx-2 px-2 rounded-lg transition group">
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center gap-1.5 mb-1">
+                                    ${isNew ? '<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-rose-600 text-white text-[10px] font-extrabold">N</span>' : ''}
+                                    <span class="text-[11px] font-bold text-brand-700">${safePress}</span>
+                                    <span class="text-[11px] text-slate-400">${safeDate}</span>
+                                </div>
+                                <p class="text-sm font-semibold text-slate-800 group-hover:text-brand-700 line-clamp-2">${safeTitle}</p>
+                            </div>
+                            <i class="fa-solid fa-arrow-up-right-from-square text-xs text-slate-300 group-hover:text-brand-600 mt-1 shrink-0"></i>
+                        </a>
+                    `;
+                }).join('');
+            }
+
+            window.handleCurationSubscribeClick = async function() {
+                if (!isSubscribed()) {
+                    await enablePushSubscription();
+                }
+                const modal = document.getElementById('curationSubModal');
+                if (modal) {
+                    renderCurationModalList();
+                    window.updateCurationSubscribeUI();
+                    modal.classList.remove('hidden');
+                    modal.classList.add('flex');
+                }
+            };
+
+            window.closeCurationSubModal = function() {
+                const modal = document.getElementById('curationSubModal');
+                if (modal) {
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                }
+                if (isSubscribed() && getUnseenCount() > 0) {
+                    saveSeenIds(getCurrentArticles().map(a => a.id).filter(Boolean));
+                    window.updateCurationSubscribeUI();
+                }
+            };
+
+            if (typeof window.renderAll === 'function') {
+                const origRenderAll = window.renderAll;
+                window.renderAll = function() {
+                    const r = origRenderAll.apply(this, arguments);
+                    window.updateCurationSubscribeUI();
+                    return r;
+                };
+            }
+
+            document.addEventListener('DOMContentLoaded', function() {
+                setTimeout(window.updateCurationSubscribeUI, 300);
+            });
+        })();
+    </script>
 
 </body>
 
 
 
 </html>
+
 
 
 
