@@ -1,0 +1,84 @@
+name: Send Curation Push Notification
+
+on:
+  push:
+    branches:
+      - main
+      - master
+    paths:
+      - 'articles.json'
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Detect new curation articles and send OneSignal push
+        env:
+          ONESIGNAL_APP_ID: ${{ secrets.ONESIGNAL_APP_ID }}
+          ONESIGNAL_REST_API_KEY: ${{ secrets.ONESIGNAL_REST_API_KEY }}
+        run: |
+          node - <<'EOF'
+          const { execSync } = require('child_process');
+          const fs = require('fs');
+
+          const appId = process.env.ONESIGNAL_APP_ID || 'de1e3f49-07ea-4df7-905c-c9df5ade3aed';
+          const apiKey = process.env.ONESIGNAL_REST_API_KEY;
+          if (!apiKey) {
+            console.log('ONESIGNAL_REST_API_KEY secret is not set. Skipping push.');
+            process.exit(0);
+          }
+
+          let prev = [];
+          try {
+            const prevRaw = execSync('git show HEAD~1:articles.json', { encoding: 'utf8' });
+            prev = JSON.parse(prevRaw);
+          } catch (e) {
+            console.log('No previous articles.json found.');
+          }
+
+          const curr = JSON.parse(fs.readFileSync('articles.json', 'utf8'));
+          const prevIds = new Set((Array.isArray(prev) ? prev : []).map(a => a && a.id).filter(Boolean));
+          const added = (Array.isArray(curr) ? curr : []).filter(a => a && a.id && !prevIds.has(a.id));
+
+          if (added.length === 0) {
+            console.log('No new articles added. Skipping push.');
+            process.exit(0);
+          }
+
+          const first = added[0];
+          const bodyText = added.length === 1
+            ? `[${first.press || '시흥미디어'}] ${first.title}`
+            : `[${first.press || '시흥미디어'}] ${first.title} 외 ${added.length - 1}건`;
+
+          (async () => {
+            const res = await fetch('https://api.onesignal.com/notifications', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json; charset=utf-8',
+                'Authorization': `Key ${apiKey}`
+              },
+              body: JSON.stringify({
+                app_id: appId,
+                target_channel: 'push',
+                included_segments: ['Total Subscriptions'],
+                headings: {
+                  en: '시흥시 뉴스큐레이션 새 기사',
+                  ko: '시흥시 뉴스큐레이션 새 기사'
+                },
+                contents: {
+                  en: bodyText,
+                  ko: bodyText
+                },
+                url: 'https://sh-media.github.io/my-website/'
+              })
+            });
+            const out = await res.text();
+            console.log('OneSignal response:', res.status, out);
+            if (!res.ok) process.exit(1);
+          })();
+          EOF
