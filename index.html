@@ -12679,32 +12679,31 @@ function cancelBannerEdit() {
                     return;
                 }
 
-                let pushOk = hasPushPermission();
-                const runOneSignalSubscribe = async (OneSignal) => {
+                if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
                     try {
-                        await OneSignal.Notifications.requestPermission();
-                        if (OneSignal.User && OneSignal.User.PushSubscription && typeof OneSignal.User.PushSubscription.optIn === 'function') {
+                        await Notification.requestPermission();
+                    } catch (e) {
+                        console.warn('Native Notification.requestPermission:', e);
+                    }
+                }
+                const pushOk = hasPushPermission();
+
+                const syncOneSignal = async (OneSignal) => {
+                    try {
+                        if (pushOk && OneSignal.User && OneSignal.User.PushSubscription && typeof OneSignal.User.PushSubscription.optIn === 'function') {
                             await OneSignal.User.PushSubscription.optIn();
                         }
-                        if (OneSignal.User && typeof OneSignal.User.addTag === 'function') {
+                        if (pushOk && OneSignal.User && typeof OneSignal.User.addTag === 'function') {
                             OneSignal.User.addTag('curation', 'siheung');
                         }
-                        pushOk = hasPushPermission() || !!(OneSignal.Notifications && OneSignal.Notifications.permission);
                     } catch (e) {
-                        console.warn('Push permission:', e);
+                        console.warn('OneSignal sync:', e);
                     }
                 };
-                if (window.OneSignal && window.OneSignal.Notifications) {
-                    await runOneSignalSubscribe(window.OneSignal);
+                if (window.OneSignal && window.OneSignal.User) {
+                    syncOneSignal(window.OneSignal);
                 } else if (window.OneSignalDeferred) {
-                    await new Promise((resolve) => {
-                        const timer = setTimeout(resolve, 6000);
-                        window.OneSignalDeferred.push(async function(OneSignal) {
-                            await runOneSignalSubscribe(OneSignal);
-                            clearTimeout(timer);
-                            resolve();
-                        });
-                    });
+                    window.OneSignalDeferred.push(syncOneSignal);
                 }
 
                 if (pushOk) {
