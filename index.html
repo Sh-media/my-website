@@ -12554,6 +12554,10 @@ function cancelBannerEdit() {
                 return localStorage.getItem(SUB_KEY) === '1';
             }
 
+            function hasPushPermission() {
+                return typeof Notification !== 'undefined' && Notification.permission === 'granted';
+            }
+
             function getCurrentArticles() {
                 return (typeof articles !== 'undefined' && Array.isArray(articles)) ? articles : [];
             }
@@ -12570,6 +12574,7 @@ function cancelBannerEdit() {
 
             window.updateCurationSubscribeUI = function() {
                 const sub = isSubscribed();
+                const pushGranted = hasPushPermission();
                 const unseen = getUnseenCount();
 
                 const btn = document.getElementById('curationSubscribeBtn');
@@ -12619,12 +12624,16 @@ function cancelBannerEdit() {
                 const toggleBtn = document.getElementById('curationTogglePushBtn');
                 const statusTxt = document.getElementById('curationSubStatusText');
                 if (toggleBtn && statusTxt) {
-                    if (sub) {
+                    if (sub && pushGranted) {
                         toggleBtn.textContent = '구독 해지';
                         toggleBtn.className = 'text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 transition';
                         statusTxt.textContent = unseen > 0
                             ? ('새 큐레이션 기사 ' + unseen + '건이 올라왔습니다.')
-                            : '시흥시 뉴스큐레이션 알림을 구독 중입니다.';
+                            : '폰·PC 푸시 알림을 정상 구독 중입니다.';
+                    } else if (sub && !pushGranted) {
+                        toggleBtn.textContent = '푸시 알림 켜기';
+                        toggleBtn.className = 'text-xs font-semibold px-3 py-1.5 rounded-lg bg-brand-700 hover:bg-brand-800 text-white transition';
+                        statusTxt.textContent = '알림 권한이 허용되지 않아 폰·PC 팝업이 오지 않습니다. "푸시 알림 켜기"를 눌러 허용해 주세요.';
                     } else {
                         toggleBtn.textContent = '구독 시작하기';
                         toggleBtn.className = 'text-xs font-semibold px-3 py-1.5 rounded-lg bg-brand-700 hover:bg-brand-800 text-white transition';
@@ -12646,11 +12655,6 @@ function cancelBannerEdit() {
             };
 
             async function enablePushSubscription() {
-                localStorage.setItem(SUB_KEY, '1');
-                if (!getSeenIds()) {
-                    saveSeenIds(getCurrentArticles().map(a => a.id).filter(Boolean));
-                }
-
                 const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
                 const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
                 const iosHint = document.getElementById('curationIosHint');
@@ -12658,26 +12662,67 @@ function cancelBannerEdit() {
                     iosHint.classList.toggle('hidden', !(isIOS && !isStandalone));
                 }
 
+                if (isIOS && !isStandalone) {
+                    localStorage.setItem(SUB_KEY, '1');
+                    if (!getSeenIds()) {
+                        saveSeenIds(getCurrentArticles().map(a => a.id).filter(Boolean));
+                    }
+                    window.updateCurationSubscribeUI();
+                    if (typeof showToast === 'function') {
+                        showToast('아이폰은 사파리 공유(⬆️) → 홈 화면에 추가 후 열어야 폰 알림이 옵니다.');
+                    }
+                    return;
+                }
+
+                let pushOk = hasPushPermission();
                 if (window.OneSignalDeferred) {
-                    window.OneSignalDeferred.push(async function(OneSignal) {
-                        try {
-                            await OneSignal.Notifications.requestPermission();
-                            if (OneSignal.User && typeof OneSignal.User.addTag === 'function') {
-                                OneSignal.User.addTag('curation', 'siheung');
+                    await new Promise((resolve) => {
+                        const timer = setTimeout(resolve, 6000);
+                        window.OneSignalDeferred.push(async function(OneSignal) {
+                            try {
+                                await OneSignal.Notifications.requestPermission();
+                                if (OneSignal.User && OneSignal.User.PushSubscription && typeof OneSignal.User.PushSubscription.optIn === 'function') {
+                                    await OneSignal.User.PushSubscription.optIn();
+                                }
+                                if (OneSignal.User && typeof OneSignal.User.addTag === 'function') {
+                                    OneSignal.User.addTag('curation', 'siheung');
+                                }
+                                pushOk = hasPushPermission() || !!(OneSignal.Notifications && OneSignal.Notifications.permission);
+                            } catch (e) {
+                                console.warn('Push permission:', e);
+                            } finally {
+                                clearTimeout(timer);
+                                resolve();
                             }
-                        } catch (e) {
-                            console.warn('Push permission:', e);
-                        }
+                        });
                     });
                 }
-                window.updateCurationSubscribeUI();
-                if (typeof showToast === 'function') {
-                    showToast('시흥시 뉴스큐레이션 구독이 활성화되었습니다!');
+
+                if (pushOk) {
+                    localStorage.setItem(SUB_KEY, '1');
+                    if (!getSeenIds()) {
+                        saveSeenIds(getCurrentArticles().map(a => a.id).filter(Boolean));
+                    }
+                    window.updateCurationSubscribeUI();
+                    if (typeof showToast === 'function') {
+                        showToast('시흥시 뉴스큐레이션 푸시 알림 구독이 완료되었습니다!');
+                    }
+                } else {
+                    localStorage.removeItem(SUB_KEY);
+                    window.updateCurationSubscribeUI();
+                    if (typeof showToast === 'function') {
+                        const denied = typeof Notification !== 'undefined' && Notification.permission === 'denied';
+                        showToast(denied
+                            ? '알림 권한이 차단되어 있습니다. 브라우저 설정에서 알림을 허용해 주세요.'
+                            : '알림 허용 팝업에서 "허용"을 눌러야 폰·PC 알림을 받을 수 있습니다.');
+                    }
                 }
             }
 
             window.toggleCurationSubscription = async function() {
-                if (isSubscribed()) {
+                if (isSubscribed() && !hasPushPermission()) {
+                    await enablePushSubscription();
+                } else if (isSubscribed()) {
                     localStorage.removeItem(SUB_KEY);
                     if (window.OneSignalDeferred) {
                         window.OneSignalDeferred.push(async function(OneSignal) {
@@ -12741,7 +12786,7 @@ function cancelBannerEdit() {
             }
 
             window.handleCurationSubscribeClick = async function() {
-                if (!isSubscribed()) {
+                if (!isSubscribed() || !hasPushPermission()) {
                     await enablePushSubscription();
                 }
                 const modal = document.getElementById('curationSubModal');
