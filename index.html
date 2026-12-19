@@ -12795,23 +12795,16 @@ function cancelBannerEdit() {
             }
 
             window.handleCurationSubscribeClick = async function() {
-                const needPermission = !isSubscribed() || !hasPushPermission();
-                isRequestingPush = needPermission;
+                if (!isSubscribed() || !hasPushPermission()) {
+                    await enablePushSubscription();
+                    return;
+                }
                 const modal = document.getElementById('curationSubModal');
                 if (modal) {
                     renderCurationModalList();
                     window.updateCurationSubscribeUI();
                     modal.classList.remove('hidden');
                     modal.classList.add('flex');
-                }
-                if (needPermission) {
-                    try {
-                        await enablePushSubscription();
-                    } finally {
-                        isRequestingPush = false;
-                        renderCurationModalList();
-                        window.updateCurationSubscribeUI();
-                    }
                 }
             };
 
