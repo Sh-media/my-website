@@ -12554,6 +12554,8 @@ function cancelBannerEdit() {
                 return localStorage.getItem(SUB_KEY) === '1';
             }
 
+            let isRequestingPush = false;
+
             function hasPushPermission() {
                 return typeof Notification !== 'undefined' && Notification.permission === 'granted';
             }
@@ -12624,7 +12626,10 @@ function cancelBannerEdit() {
                 const toggleBtn = document.getElementById('curationTogglePushBtn');
                 const statusTxt = document.getElementById('curationSubStatusText');
                 if (toggleBtn && statusTxt) {
-                    if (sub && pushGranted) {
+                    if (isRequestingPush) {
+                        toggleBtn.className = 'hidden';
+                        statusTxt.textContent = '브라우저 알림 팝업에서 "허용"을 눌러주세요.';
+                    } else if (sub && pushGranted) {
                         toggleBtn.textContent = '구독 해지';
                         toggleBtn.className = 'text-xs font-semibold px-4 py-2.5 min-h-[40px] rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 transition cursor-pointer touch-manipulation select-none active:scale-95';
                         statusTxt.textContent = unseen > 0
@@ -12635,7 +12640,7 @@ function cancelBannerEdit() {
                         toggleBtn.className = 'text-xs font-semibold px-4 py-2.5 min-h-[40px] rounded-lg bg-brand-700 hover:bg-brand-800 text-white transition cursor-pointer touch-manipulation select-none active:scale-95';
                         statusTxt.textContent = '알림 권한이 허용되지 않아 폰·PC 팝업이 오지 않습니다. "푸시 알림 켜기"를 눌러 허용해 주세요.';
                     } else {
-                        toggleBtn.textContent = '구독 시작하기';
+                        toggleBtn.textContent = '다시 알림 허용하기';
                         toggleBtn.className = 'text-xs font-semibold px-4 py-2.5 min-h-[40px] rounded-lg bg-brand-700 hover:bg-brand-800 text-white transition cursor-pointer touch-manipulation select-none active:scale-95';
                         statusTxt.textContent = '새 기사가 올라오면 PC·폰 알림과 N 배지로 알려드립니다.';
                     }
@@ -12790,6 +12795,8 @@ function cancelBannerEdit() {
             }
 
             window.handleCurationSubscribeClick = async function() {
+                const needPermission = !isSubscribed() || !hasPushPermission();
+                isRequestingPush = needPermission;
                 const modal = document.getElementById('curationSubModal');
                 if (modal) {
                     renderCurationModalList();
@@ -12797,10 +12804,14 @@ function cancelBannerEdit() {
                     modal.classList.remove('hidden');
                     modal.classList.add('flex');
                 }
-                if (!isSubscribed() || !hasPushPermission()) {
-                    await enablePushSubscription();
-                    renderCurationModalList();
-                    window.updateCurationSubscribeUI();
+                if (needPermission) {
+                    try {
+                        await enablePushSubscription();
+                    } finally {
+                        isRequestingPush = false;
+                        renderCurationModalList();
+                        window.updateCurationSubscribeUI();
+                    }
                 }
             };
 
