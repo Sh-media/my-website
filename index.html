@@ -12786,15 +12786,17 @@ function cancelBannerEdit() {
             }
 
             window.handleCurationSubscribeClick = async function() {
-                if (!isSubscribed() || !hasPushPermission()) {
-                    await enablePushSubscription();
-                }
                 const modal = document.getElementById('curationSubModal');
                 if (modal) {
                     renderCurationModalList();
                     window.updateCurationSubscribeUI();
                     modal.classList.remove('hidden');
                     modal.classList.add('flex');
+                }
+                if (!isSubscribed() || !hasPushPermission()) {
+                    await enablePushSubscription();
+                    renderCurationModalList();
+                    window.updateCurationSubscribeUI();
                 }
             };
 
