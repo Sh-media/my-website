@@ -62,7 +62,7 @@
 
 
 
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700;800&family=Noto+Serif+KR:wght@600;700;900&display=swap" rel="stylesheet">
 
 
 
@@ -1507,17 +1507,14 @@
 
 
         .featured-news-shell {
-
-
-
-            border-top: none;
-
-
-
-            padding: 8px 0 20px;
-
-
-
+            border-top: 3px solid #0f172a;
+            border-bottom: 1px solid #cbd5e1;
+            padding: 14px 0 22px;
+        }
+        .editorial-headline {
+            font-family: 'Noto Serif KR', 'Nanum Myeongjo', Georgia, serif;
+            letter-spacing: -0.025em;
+            word-break: keep-all;
         }
 
 
@@ -8712,23 +8709,15 @@ async function loadSiheungWeather() {
 
 
 
-                            <div class="flex items-end justify-between mb-3 pb-1">
-
-
-
-                                <h2 class="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">주요뉴스</h2>
-
-
-
-                                <span class="text-xs font-bold text-slate-400">${majorPool.length}/4</span>
-
-
-
+                            <div class="flex items-end justify-between mb-3 pb-1.5 border-b-2 border-slate-900">
+                                <div class="flex items-baseline gap-2">
+                                    <span class="text-[11px] font-extrabold tracking-widest text-brand-700 uppercase">제1면</span>
+                                    <h2 class="editorial-headline text-2xl sm:text-[26px] font-black text-slate-950 leading-none">주요뉴스</h2>
+                                </div>
+                                <span class="text-[11px] font-bold text-slate-500">주요기사 ${majorPool.length}/4</span>
                             </div>
 
-
-
-                            <div class="relative h-[280px] sm:h-[320px] lg:h-[340px] bg-slate-100 overflow-hidden rounded-lg">
+                            <div class="relative h-[280px] sm:h-[320px] lg:h-[340px] bg-slate-100 overflow-hidden border border-slate-200">
 
 
 
@@ -8828,15 +8817,12 @@ async function loadSiheungWeather() {
 
 
 
-                            <div class="pt-4">
-
-
-
-                                <div class="text-xs font-semibold text-brand-700 mb-2">${featured.category || featured.press}</div>
-
-
-
-                                <h1 class="font-black text-slate-900 text-2xl sm:text-3xl lg:text-[30px] leading-tight line-clamp-2 mb-3">
+                            <div class="pt-3">
+                                <div class="flex items-center justify-between border-b border-slate-200 pb-1.5 mb-2.5 text-[11px]">
+                                    <span class="font-bold text-brand-700">${featured.category || '종합'}</span>
+                                    <span class="text-slate-500 font-medium">▲ ${featured.press}</span>
+                                </div>
+                                <h1 class="editorial-headline font-black text-slate-950 text-2xl sm:text-3xl lg:text-[31px] leading-[1.22] line-clamp-2 mb-2.5">
 
 
 
@@ -8864,19 +8850,10 @@ async function loadSiheungWeather() {
 
 
 
-                        <div class="news-dropzone lg:col-span-3 border-l border-slate-200 px-0 lg:px-5 mt-7 lg:mt-0 space-y-2.5" ondragover="allowZoneDrop(event)" ondragleave="leaveZoneDrop(event)" ondrop="dropNewsZone(event, 'major')">
-
-
-
+                        <div class="news-dropzone lg:col-span-3 border-t-2 border-slate-900 pt-4 mt-6 lg:border-t-0 lg:pt-0 lg:mt-0 lg:border-l border-slate-300 px-0 lg:px-5 space-y-3" ondragover="allowZoneDrop(event)" ondragleave="leaveZoneDrop(event)" ondrop="dropNewsZone(event, 'major')">
                             ${majorNews.length ? majorNews.map((item, idx) => `
-
-
-
-                                <article draggable="${isAdmin}" ondragstart="startNewsDrag(event, 'major', '${item.id}')" ondragend="endNewsDrag(event)" ondragover="allowNewsDrop(event)" ondrop="dropNews(event, 'major', '${item.id}')" class="news-item-draggable group ${idx > 0 ? 'pt-2.5 border-t border-slate-200' : ''} cursor-move">
-
-
-
-                                    <div class="relative h-[130px] sm:h-[145px] lg:h-[92px] bg-slate-100 overflow-hidden rounded-lg mb-1.5">
+                                <article draggable="${isAdmin}" ondragstart="startNewsDrag(event, 'major', '${item.id}')" ondragend="endNewsDrag(event)" ondragover="allowNewsDrop(event)" ondrop="dropNews(event, 'major', '${item.id}')" class="news-item-draggable group ${idx > 0 ? 'pt-3 border-t border-slate-200' : ''} cursor-move">
+                                    <div class="relative h-[130px] sm:h-[145px] lg:h-[92px] bg-slate-100 overflow-hidden border border-slate-200 mb-1.5">
 
 
 
@@ -8956,7 +8933,7 @@ async function loadSiheungWeather() {
 
 
 
-                                    <h3 class="font-bold text-slate-900 text-[15px] leading-snug line-clamp-2">
+                                    <h3 class="editorial-headline font-bold text-slate-950 text-[15px] leading-snug line-clamp-2">
 
 
 
@@ -8994,39 +8971,15 @@ async function loadSiheungWeather() {
 
 
 
-                        <div class="news-dropzone lg:col-span-3 border-l border-slate-200 pl-0 lg:pl-5 mt-7 lg:mt-0" ondragover="allowZoneDrop(event)" ondragleave="leaveZoneDrop(event)" ondrop="dropNewsZone(event, 'latest')">
-
-
-
-                            <div class="flex items-center justify-between mb-1.5 pb-1">
-
-
-
+                        <div class="news-dropzone lg:col-span-3 border-t-2 border-slate-900 pt-4 mt-6 lg:border-t-0 lg:pt-0 lg:mt-0 lg:border-l border-slate-300 pl-0 lg:pl-5" ondragover="allowZoneDrop(event)" ondragleave="leaveZoneDrop(event)" ondrop="dropNewsZone(event, 'latest')">
+                            <div class="flex items-center justify-between mb-1 pb-1.5 border-b-2 border-slate-900">
                                 <div class="flex items-center gap-2">
-
-
-
-                                    <h3 class="text-base font-black text-slate-900">추천뉴스</h3>
-
-
-
-                                    <span class="text-[11px] font-bold text-brand-700 bg-brand-50 px-2 py-0.5 rounded-full border border-brand-200/60">${latestNews.length}</span>
-
-
-
+                                    <h3 class="editorial-headline text-[17px] font-black text-slate-950">추천뉴스</h3>
+                                    <span class="text-[11px] font-bold text-brand-700 bg-brand-50 px-2 py-0.5 border border-brand-200/80">${latestNews.length}</span>
                                 </div>
-
-
-
                                 <span class="admin-only text-[10px] font-semibold text-slate-400">드래그해서 이동</span>
-
-
-
                             </div>
-
-
-
-                            <div class="divide-y divide-slate-100 border-t border-slate-200 max-h-[570px] overflow-y-auto no-scrollbar overflow-x-hidden">
+                            <div class="divide-y divide-slate-200 max-h-[570px] overflow-y-auto no-scrollbar overflow-x-hidden">
 
 
 
@@ -9074,7 +9027,7 @@ async function loadSiheungWeather() {
 
 
 
-                                    <article draggable="${isAdmin}" ondragstart="startNewsDrag(event, 'latest', '${item.id}')" ondragend="endNewsDrag(event)" ondragover="allowNewsDrop(event)" ondrop="dropNews(event, 'latest', '${item.id}')" class="news-item-draggable py-3 flex items-start gap-3 group cursor-move hover:bg-slate-50/80  rounded-lg transition">
+                                    <article draggable="${isAdmin}" ondragstart="startNewsDrag(event, 'latest', '${item.id}')" ondragend="endNewsDrag(event)" ondragover="allowNewsDrop(event)" ondrop="dropNews(event, 'latest', '${item.id}')" class="news-item-draggable py-3 flex items-start gap-3 group cursor-move hover:bg-slate-50/80 transition">
 
 
 
@@ -9102,15 +9055,9 @@ async function loadSiheungWeather() {
 
 
 
-                                            <a href="${item.url}" target="_blank" rel="noopener noreferrer" class="font-bold text-[13px] text-slate-900 leading-snug line-clamp-2 group-hover:text-brand-700 transition">${item.title || '추천뉴스'}</a>
-
-
-
+                                            <a href="${item.url}" target="_blank" rel="noopener noreferrer" class="editorial-headline font-bold text-[13.5px] text-slate-950 leading-snug line-clamp-2 group-hover:text-brand-700 transition">${item.title || '추천뉴스'}</a>
                                         </div>
-
-
-
-                                        <div class="relative w-[78px] h-[54px] rounded-lg overflow-hidden bg-slate-100 shrink-0 border border-slate-200/60 shadow-2xs">
+                                        <div class="relative w-[78px] h-[54px] overflow-hidden bg-slate-100 shrink-0 border border-slate-200">
 
 
 
