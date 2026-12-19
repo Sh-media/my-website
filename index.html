@@ -1701,7 +1701,7 @@
 
                 <div class="flex items-center gap-2 sm:gap-3">
 
-                    <button id="curationSubscribeBtn" onclick="handleCurationSubscribeClick()" title="시흥시 뉴스큐레이션 구독 및 새 기사 알람" class="relative inline-flex items-center gap-1.5 bg-brand-50 hover:bg-brand-100 text-brand-800 border border-brand-200 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition shadow-xs">
+                    <button id="curationSubscribeBtn" onclick="handleCurationSubscribeClick()" title="시흥시 뉴스큐레이션 구독 및 새 기사 알람" class="relative inline-flex items-center gap-1.5 bg-brand-50 hover:bg-brand-100 text-brand-800 border border-brand-200 px-3.5 py-2.5 min-h-[40px] rounded-lg text-xs sm:text-sm font-semibold transition shadow-xs cursor-pointer touch-manipulation select-none active:scale-95">
                         <i id="curationSubscribeIcon" class="fa-regular fa-bell"></i>
                         <span id="curationSubscribeLabel">구독</span>
                         <span id="curationNewBadge" class="hidden ml-0.5 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-extrabold leading-none animate-pulse">N</span>
@@ -1870,7 +1870,7 @@
 
             <div class="flex-grow border-t-2 border-slate-900"></div>
 
-            <button id="curationInlineSubBtn" onclick="handleCurationSubscribeClick()" class="relative shrink-0 inline-flex items-center gap-1.5 bg-white hover:bg-brand-50 text-slate-700 hover:text-brand-800 border border-slate-300 hover:border-brand-300 px-2.5 py-1 rounded-full text-xs font-semibold transition">
+            <button id="curationInlineSubBtn" onclick="handleCurationSubscribeClick()" class="relative shrink-0 inline-flex items-center gap-1.5 bg-white hover:bg-brand-50 text-slate-700 hover:text-brand-800 border border-slate-300 hover:border-brand-300 px-3.5 py-2 min-h-[38px] rounded-full text-xs font-semibold transition cursor-pointer touch-manipulation select-none active:scale-95">
                 <i id="curationInlineSubIcon" class="fa-regular fa-bell text-brand-700"></i>
                 <span id="curationInlineSubLabel">큐레이션 구독</span>
                 <span id="curationInlineNewBadge" class="hidden inline-flex items-center justify-center min-w-[16px] h-[16px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-extrabold leading-none">N</span>
@@ -12523,7 +12523,7 @@ function cancelBannerEdit() {
                     <button onclick="markAllCurationRead(true)" class="text-xs font-semibold text-brand-700 hover:text-brand-900 px-2.5 py-1 rounded-md hover:bg-brand-50 transition">
                         모두 읽음(N 해제)
                     </button>
-                    <button id="curationTogglePushBtn" onclick="toggleCurationSubscription()" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-brand-700 hover:bg-brand-800 text-white transition">
+                    <button id="curationTogglePushBtn" onclick="toggleCurationSubscription()" class="text-xs font-semibold px-4 py-2.5 min-h-[40px] rounded-lg bg-brand-700 hover:bg-brand-800 text-white transition cursor-pointer touch-manipulation select-none active:scale-95">
                         알림 받기
                     </button>
                 </div>
@@ -12589,11 +12589,11 @@ function cancelBannerEdit() {
 
                 if (btn && icon && label && badge) {
                     if (sub) {
-                        btn.className = 'relative inline-flex items-center gap-1.5 bg-brand-700 hover:bg-brand-800 text-white border border-brand-700 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition shadow-xs';
+                        btn.className = 'relative inline-flex items-center gap-1.5 bg-brand-700 hover:bg-brand-800 text-white border border-brand-700 px-3.5 py-2.5 min-h-[40px] rounded-lg text-xs sm:text-sm font-semibold transition shadow-xs cursor-pointer touch-manipulation select-none active:scale-95';
                         icon.className = 'fa-solid fa-bell';
                         label.textContent = '구독중';
                     } else {
-                        btn.className = 'relative inline-flex items-center gap-1.5 bg-brand-50 hover:bg-brand-100 text-brand-800 border border-brand-200 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition shadow-xs';
+                        btn.className = 'relative inline-flex items-center gap-1.5 bg-brand-50 hover:bg-brand-100 text-brand-800 border border-brand-200 px-3.5 py-2.5 min-h-[40px] rounded-lg text-xs sm:text-sm font-semibold transition shadow-xs cursor-pointer touch-manipulation select-none active:scale-95';
                         icon.className = 'fa-regular fa-bell';
                         label.textContent = '구독';
                     }
@@ -12626,17 +12626,17 @@ function cancelBannerEdit() {
                 if (toggleBtn && statusTxt) {
                     if (sub && pushGranted) {
                         toggleBtn.textContent = '구독 해지';
-                        toggleBtn.className = 'text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 transition';
+                        toggleBtn.className = 'text-xs font-semibold px-4 py-2.5 min-h-[40px] rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 transition cursor-pointer touch-manipulation select-none active:scale-95';
                         statusTxt.textContent = unseen > 0
                             ? ('새 큐레이션 기사 ' + unseen + '건이 올라왔습니다.')
                             : '폰·PC 푸시 알림을 정상 구독 중입니다.';
                     } else if (sub && !pushGranted) {
                         toggleBtn.textContent = '푸시 알림 켜기';
-                        toggleBtn.className = 'text-xs font-semibold px-3 py-1.5 rounded-lg bg-brand-700 hover:bg-brand-800 text-white transition';
+                        toggleBtn.className = 'text-xs font-semibold px-4 py-2.5 min-h-[40px] rounded-lg bg-brand-700 hover:bg-brand-800 text-white transition cursor-pointer touch-manipulation select-none active:scale-95';
                         statusTxt.textContent = '알림 권한이 허용되지 않아 폰·PC 팝업이 오지 않습니다. "푸시 알림 켜기"를 눌러 허용해 주세요.';
                     } else {
                         toggleBtn.textContent = '구독 시작하기';
-                        toggleBtn.className = 'text-xs font-semibold px-3 py-1.5 rounded-lg bg-brand-700 hover:bg-brand-800 text-white transition';
+                        toggleBtn.className = 'text-xs font-semibold px-4 py-2.5 min-h-[40px] rounded-lg bg-brand-700 hover:bg-brand-800 text-white transition cursor-pointer touch-manipulation select-none active:scale-95';
                         statusTxt.textContent = '새 기사가 올라오면 PC·폰 알림과 N 배지로 알려드립니다.';
                     }
                 }
@@ -12675,25 +12675,29 @@ function cancelBannerEdit() {
                 }
 
                 let pushOk = hasPushPermission();
-                if (window.OneSignalDeferred) {
+                const runOneSignalSubscribe = async (OneSignal) => {
+                    try {
+                        await OneSignal.Notifications.requestPermission();
+                        if (OneSignal.User && OneSignal.User.PushSubscription && typeof OneSignal.User.PushSubscription.optIn === 'function') {
+                            await OneSignal.User.PushSubscription.optIn();
+                        }
+                        if (OneSignal.User && typeof OneSignal.User.addTag === 'function') {
+                            OneSignal.User.addTag('curation', 'siheung');
+                        }
+                        pushOk = hasPushPermission() || !!(OneSignal.Notifications && OneSignal.Notifications.permission);
+                    } catch (e) {
+                        console.warn('Push permission:', e);
+                    }
+                };
+                if (window.OneSignal && window.OneSignal.Notifications) {
+                    await runOneSignalSubscribe(window.OneSignal);
+                } else if (window.OneSignalDeferred) {
                     await new Promise((resolve) => {
                         const timer = setTimeout(resolve, 6000);
                         window.OneSignalDeferred.push(async function(OneSignal) {
-                            try {
-                                await OneSignal.Notifications.requestPermission();
-                                if (OneSignal.User && OneSignal.User.PushSubscription && typeof OneSignal.User.PushSubscription.optIn === 'function') {
-                                    await OneSignal.User.PushSubscription.optIn();
-                                }
-                                if (OneSignal.User && typeof OneSignal.User.addTag === 'function') {
-                                    OneSignal.User.addTag('curation', 'siheung');
-                                }
-                                pushOk = hasPushPermission() || !!(OneSignal.Notifications && OneSignal.Notifications.permission);
-                            } catch (e) {
-                                console.warn('Push permission:', e);
-                            } finally {
-                                clearTimeout(timer);
-                                resolve();
-                            }
+                            await runOneSignalSubscribe(OneSignal);
+                            clearTimeout(timer);
+                            resolve();
                         });
                     });
                 }
