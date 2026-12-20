@@ -1,18 +1,5 @@
 [
   {
-    "id": "art-1797747443857",
-    "press": "시흥미디어",
-    "title": "병원 가지 않고 집에서 진료받는다… 비대면진료 24일부터 본격 시행",
-    "url": "https://radio20.net/390538",
-    "thumbnail": "https://blog.kakaocdn.net/dn/bO1Swk/dJMcafCteEM/RGMXMiokKsupeeVkKe7fG1/img.webp",
-    "category": "정치ㅣ행정",
-    "date": "2026-12-20",
-    "summary": "6개월 내 대면진료 이력 있으면 지역·처방일수 제한 없이 이용… 초진은 같은 시·도, 7일 처방 원칙 집에서 스마트폰으로 비대면진료를 받는 모습 (AI 생성 이미지) 병원에 가지 않고 집에서 진료받는 비대면진료가 오는 24일부터 본격 시행된다. 최근 …",
-    "isFeatured": false,
-    "isMajor": false,
-    "latestOrder": 0
-  },
-  {
     "id": "art-1797675907123",
     "press": "쿠키뉴스",
     "title": "긴축재정 부담 일선 현장에 떠넘긴 시흥시, 행정복지센터 예산 대폭 삭감…의회사무국은 증액",
@@ -25,6 +12,19 @@
     "isMajor": true,
     "latestOrder": 0,
     "majorOrder": 1
+  },
+  {
+    "id": "art-1797675735139",
+    "press": "연합뉴스",
+    "title": "만취해 ”사람 흉기로 찔렀다” 거짓 신고한 40대 체포 | 연합뉴스",
+    "url": "https://www.yna.co.kr/view/AKR20261219058400061?input=1195m",
+    "thumbnail": "https://img7.yna.co.kr/photo/cms/2018/10/19/58/PCM20181019015958990_P4.jpg",
+    "category": "정치ㅣ행정",
+    "date": "2026-12-19",
+    "summary": "(시흥=연합뉴스) 김지원 기자 = 술에 취해 사람을 흉기로 찔렀다고 경찰에 거짓 신고한 40대 남성이 붙잡혔다.",
+    "isFeatured": false,
+    "isMajor": false,
+    "latestOrder": 0
   },
   {
     "id": "art-1797571286254",
@@ -66,6 +66,19 @@
     "isMajor": false,
     "latestOrder": 2,
     "majorOrder": 2
+  },
+  {
+    "id": "art-1797403804034",
+    "press": "경기일보",
+    "title": "시흥도시재생지원센터, 도시공사와 통폐합 추진 검토…수장 공백 장기화",
+    "url": "https://www.kyeonggi.com/article/20261216580152",
+    "thumbnail": "https://ypzxxdrj8709.edge.naverncp.com/data2/content/image/2026/12/16/.cache/512/20261216580153.png",
+    "category": "정치ㅣ행정",
+    "date": "2026-12-16",
+    "summary": "시흥시가 시흥시도시재생지원센터를 시흥도시공사와 통폐합하는 방안을 검토 중인 것으로 확인됐다. 센터장 사임 이후 3개월 넘게 후임 인선이 이뤄지지 않은 배경에도 기관 통합을 통한 기능 이관과 운영체계 일원화 계획이 자리 잡고 있는 것으로 나타났다. 16일 시흥시와 시의회",
+    "isFeatured": false,
+    "isMajor": false,
+    "latestOrder": 5
   },
   {
     "id": "art-1797403698634",
@@ -110,6 +123,20 @@
     "latestOrder": 0
   },
   {
+    "id": "art-1796887047324",
+    "press": "시흥미디어",
+    "title": "서민 일자리·아이들 교육비 깎을 때, 시흥시 산하기관 인건비 12억 늘어 3년 연…",
+    "url": "https://radio20.net/390524",
+    "thumbnail": "https://blog.kakaocdn.net/dn/HRtmP/dJMcaa15vFX/2FaAkOHgFwXPvg6DvDwmF0/img.jpg",
+    "category": "정치ㅣ행정",
+    "date": "2026-12-10",
+    "summary": "3년 연속 빚내며 긴축 나선 시흥시, 주민참여·동네 사업비는 대폭 축소 시의회 “고임금 관리직 구조 손질 없는 예산 삭감, 인건비만 남고 사업은 사라진 속빈 행정부” 시흥시 의회 이옥비 의원(사진 좌) 송지혜 의원(사진 우) 내년도 시흥시 살림살이 계…",
+    "isFeatured": false,
+    "isMajor": false,
+    "majorOrder": 3,
+    "latestOrder": 6
+  },
+  {
     "id": "art-1796791402736",
     "press": "시흥미디어",
     "title": "시흥시 정왕평생학습관 수영장, 2027년 상반기보다 조기 폐쇄 추진 시흥도시공사,…",
@@ -122,6 +149,20 @@
     "isMajor": false,
     "latestOrder": 7,
     "majorOrder": 2
+  },
+  {
+    "id": "art-1796711389299",
+    "press": "시흥미디어",
+    "title": "시흥에코센터 사업비 30% 삭감에도 인건비 상승…“관리직 축소 검토해야”",
+    "url": "https://radio20.net/390518",
+    "thumbnail": "https://img1.daumcdn.net/thumb/R1280x0/?scode=mtistory2&fname=https%3A%2F%2Fblog.kakaocdn.net%2Fdna%2Fb808zc%2FdJMcabGzcbu%2FAAAAAAAAAAAAAAAAAAAAAMYDX-bidPHP3Yfp0F14XO23dusNyxSATcddCbNSleJh%2Fimg.jpg%3Fcredential%3DyqXZFxpELC7KVnFOS48ylbz2pIh7yKj8%26expires%3D1798729199%26allow_ip%3D%26allow_referer%3D%26signature%3DhLuvU2qEHU6Wdbr4JXPy12eBgVY%253D",
+    "category": "정치ㅣ행정",
+    "date": "2026-12-08",
+    "summary": "시흥에코센터의 내년 사업비가 30% 이상 삭감돼 시민 대상 교육·체험 프로그램 축소가 불가피한 가운데, 인건비는 오히려 오르고 관리직 비중은 그대로 유지되고 있어 센터장과 중간관리직 축소를 검토해야 한다는 지적이 제기됐다.\n \n시흥에코센터는 2026년 3회 추경 대비 총 사업비가 약 2억 5,000만 원(30% 이상) 감액됐다. 예산 축소로 유아 대상 환경교육과 체험 프로그램 횟수 등 사업량은 줄어들게 됐다. 반면 인건비는 인상분이 반영돼 소폭 상승했고, 총 13명의 정원도 변동 없이 유지됐다. 현재 인력은 센터장 1명, 수석 2명, 책임 2명, 선임 4명, 주임 4명으로, 현장에서 실무를 맡는 선임·주임 8명 위에 관리·중간관리급 인력이 5명 배치된 구조다.",
+    "isFeatured": false,
+    "isMajor": false,
+    "latestOrder": 8,
+    "majorOrder": 3
   },
   {
     "id": "art-1796367887605",
