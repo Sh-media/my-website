@@ -1,5 +1,19 @@
 [
   {
+    "id": "art-1797834671733",
+    "press": "시흥미디어",
+    "title": "거북섬 관문엔 대형 물류센터, 장현지구엔 두부공장… 시흥시 인허가 기준 논란",
+    "url": "https://radio20.net/390542",
+    "thumbnail": "https://blog.kakaocdn.net/dn/bCsrqH/dJMcacFVgr9/n4o9kGsKxTI3oUfetY0n4k/img.jpg",
+    "category": "정치ㅣ행정",
+    "date": "2026-12-21",
+    "summary": "\"법적 요건 갖췄다고 다 지어도 되나\"… 교통·환경·주거권 사전 검토 부재 지적 시흥시 거북섬 관문에 들어서는 대형 물류센터와 장현지구 주거지 인근 두부공장 인허가를 둘러싼 문제가 공론화됐다. 법적 요건을 충족했다는 이유만으로 교통과 환경, 주거권에 …",
+    "isFeatured": true,
+    "isMajor": true,
+    "majorOrder": 0,
+    "latestOrder": 0
+  },
+  {
     "id": "art-1797834669438",
     "press": "시흥미디어",
     "title": "‘1조 6,226억 규모’ 시흥시 2027년 예산안 본회의 통과…홍보·체육 예산 감액",
@@ -8,7 +22,7 @@
     "category": "정치ㅣ행정",
     "date": "2026-12-21",
     "summary": "고향사랑기부금 ‘동네슈퍼 세일전’ 논란 끝에 50% 복원…홍보지 ‘뷰티풀 시흥’ 전액 삭감 홍보·체육·출연기관 예산 칼질…“민생 사업은 추경으로 보완하라” 21일 제340회 제2차 정례회 제4차 본회의가 열리고 있는 시흥시의회. (사진=시흥시의회) 시…",
-    "isFeatured": true,
+    "isFeatured": false,
     "isMajor": true,
     "majorOrder": 0,
     "latestOrder": 0
@@ -104,7 +118,7 @@
     "date": "2026-12-16",
     "summary": "대규모 택지개발에 따른 인구 유입 등으로 인구 60만 대도시로 성장한 시흥시가 변화된 도시공간 구조와 행정수요에 대응하기 위해 행정구역 개편을 검토한다. 주민 생활권을 반영한 행정동 재편과 함께 장기적으로 일반구를 신설하는 방안까지 거론되고 있다. 외국인을 포함한 시흥",
     "isFeatured": false,
-    "isMajor": true,
+    "isMajor": false,
     "latestOrder": 1,
     "majorOrder": 3
   },
