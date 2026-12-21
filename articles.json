@@ -24,7 +24,7 @@
     "summary": "고향사랑기부금 ‘동네슈퍼 세일전’ 논란 끝에 50% 복원…홍보지 ‘뷰티풀 시흥’ 전액 삭감 홍보·체육·출연기관 예산 칼질…“민생 사업은 추경으로 보완하라” 21일 제340회 제2차 정례회 제4차 본회의가 열리고 있는 시흥시의회. (사진=시흥시의회) 시…",
     "isFeatured": false,
     "isMajor": true,
-    "majorOrder": 0,
+    "majorOrder": 2,
     "latestOrder": 0
   },
   {
@@ -37,8 +37,9 @@
     "date": "2026-12-21",
     "summary": "2026년 12월 21일부터 2027년 3월 20일까지 교차로 우회전 일시정지 집중단속 기간 운영 교차로 우회전 일시정지 집중단속 현장 연출 이미지(AI 생성) 경찰청은 각 시도 자치경찰위원회 등과 협조하여 12월 21일 월요일부터 내년 3월 20일 …",
     "isFeatured": false,
-    "isMajor": false,
-    "latestOrder": 0
+    "isMajor": true,
+    "latestOrder": 0,
+    "majorOrder": 1
   },
   {
     "id": "art-1797748345617",
@@ -79,7 +80,7 @@
     "isFeatured": false,
     "isMajor": true,
     "latestOrder": 0,
-    "majorOrder": 0
+    "majorOrder": 3
   },
   {
     "id": "art-1797403698634",
