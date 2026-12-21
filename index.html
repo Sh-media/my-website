@@ -8364,7 +8364,7 @@ async function loadSiheungWeather() {
 
 
 
-                    const targetIndex = targetId ? pool.findIndex(a => String(a.id) === String(targetId)) : -1;
+                    const targetIndex = targetId === '__TOP__' ? 0 : (targetId ? pool.findIndex(a => String(a.id) === String(targetId)) : -1);
 
 
 
@@ -8392,7 +8392,7 @@ async function loadSiheungWeather() {
 
 
 
-                    const targetIndex = targetId ? pool.findIndex(a => String(a.id) === String(targetId)) : -1;
+                    const targetIndex = targetId === '__TOP__' ? 0 : (targetId ? pool.findIndex(a => String(a.id) === String(targetId)) : -1);
 
 
 
@@ -8504,7 +8504,7 @@ async function loadSiheungWeather() {
 
 
 
-            moveNewsTo('latest', null);
+            moveNewsTo('latest', '__TOP__');
 
 
 
