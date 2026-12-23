@@ -1615,6 +1615,14 @@
   .bg-blue-50 { background-color: #f0f5fa !important; }
   .bg-blue-100 { background-color: #e1ebf4 !important; }
   .border-blue-200, .border-blue-300 { border-color: #bdd0e2 !important; }
+
+  /* PC 버전에서만 구독 버튼 숨김 (모바일·폰 앱에서는 그대로 표시) */
+  @media (min-width: 768px) {
+    #curationSubscribeBtn,
+    #curationInlineSubBtn {
+      display: none !important;
+    }
+  }
 </style>
 </head>
 
