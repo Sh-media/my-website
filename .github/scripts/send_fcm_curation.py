@@ -180,7 +180,6 @@ def main() -> int:
         print("[info] No new curated articles to notify.")
         return 0
 
-    # Newest first, cap batch at 3 to avoid notification storms
     updated_keys = list(sent_list)
     any_failed = False
     for key, art in fresh[:3]:
@@ -191,11 +190,9 @@ def main() -> int:
         except Exception:
             any_failed = True
 
-    # Persist only successfully sent keys (max 200)
     updated_keys = list(dict.fromkeys(updated_keys))[:200]
     SENT_PATH.write_text(
-        json.dumps(updated_keys, ensure_ascii=False, indent=2) + "
-",
+        json.dumps(updated_keys, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
 
