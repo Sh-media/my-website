@@ -2340,7 +2340,7 @@
                             <select id="inputCategory" class="bg-slate-50 border border-slate-300 text-slate-900 text-sm rounded-lg focus:ring-brand-600 focus:border-brand-600 block w-full p-2.5">
                                 <option value="정치ㅣ행정">정치ㅣ행정</option>
                                 <option value="사회ㅣ지역">사회ㅣ지역</option>
-                                <option value="교육">교육</option>
+                                <option value="교육ㅣ체육">교육ㅣ체육</option>
                                 <option value="문화ㅣ예술">문화ㅣ예술</option>
                                 <option value="사설ㅣ컬럼">사설ㅣ컬럼</option>
                             </select>
@@ -6329,6 +6329,7 @@ async function loadArticlesFromServer() {
                             if (a.category === '시정/행정' || a.category === '시정' || a.category === '시정ㅣ행정' || a.category === '정치/행정') a.category = '정치ㅣ행정';
                             else if (a.category === '사회/지역' || a.category === '지역소식') a.category = '사회ㅣ지역';
                             else if (a.category === '문화/예술') a.category = '문화ㅣ예술';
+                            else if (a.category === '교육' || a.category === '교육/체육' || a.category === '교육 ㅣ 체육') a.category = '교육ㅣ체육';
                             else if (a.category === '기획/칼럼' || a.category === '기획/컬럼' || a.category === '사설 ㅣ칼럼' || a.category === '사설/칼럼' || a.category === '사설ㅣ칼럼' || a.category === '사설 ㅣ컬럼') a.category = '사설ㅣ컬럼';
                             else if (!a.category) a.category = '정치ㅣ행정';
 
@@ -6930,6 +6931,7 @@ async function loadBannersFromServer() {
                             if (a.category === '시정/행정' || a.category === '시정' || a.category === '시정ㅣ행정' || a.category === '정치/행정') a.category = '정치ㅣ행정';
                             else if (a.category === '사회/지역' || a.category === '지역소식') a.category = '사회ㅣ지역';
                             else if (a.category === '문화/예술') a.category = '문화ㅣ예술';
+                            else if (a.category === '교육' || a.category === '교육/체육' || a.category === '교육 ㅣ 체육') a.category = '교육ㅣ체육';
                             else if (a.category === '기획/칼럼' || a.category === '기획/컬럼' || a.category === '사설 ㅣ칼럼' || a.category === '사설/칼럼' || a.category === '사설ㅣ칼럼' || a.category === '사설 ㅣ컬럼') a.category = '사설ㅣ컬럼';
                             else if (!a.category) a.category = '정치ㅣ행정';
 
@@ -10811,7 +10813,7 @@ function cancelBannerEdit() {
 
 
 
-                            ${['정치ㅣ행정','사회ㅣ지역','교육','문화ㅣ예술','사설ㅣ컬럼'].map(cat => `<option value="${cat}" ${item.category === cat ? 'selected' : ''}>${cat}</option>`).join('')}
+                            ${['정치ㅣ행정','사회ㅣ지역','교육ㅣ체육','문화ㅣ예술','사설ㅣ컬럼'].map(cat => `<option value="${cat}" ${item.category === cat ? 'selected' : ''}>${cat}</option>`).join('')}
 
 
 
