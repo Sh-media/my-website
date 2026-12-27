@@ -2195,7 +2195,7 @@
 
 
 
-                            <input type="url" id="inputUrl" required onchange="fetchMetadataFromUrl()" placeholder="https://..." class="bg-slate-50 border border-slate-300 text-slate-900 text-sm rounded-lg focus:ring-brand-600 focus:border-brand-600 block w-full p-2.5 pr-10">
+                            <input type="url" id="inputUrl" required onchange="fetchMetadataFromUrl()" onpaste="setTimeout(() => fetchMetadataFromUrl(), 50)" placeholder="https://..." class="bg-slate-50 border border-slate-300 text-slate-900 text-sm rounded-lg focus:ring-brand-600 focus:border-brand-600 block w-full p-2.5 pr-10">
 
 
 
@@ -5335,7 +5335,7 @@
 
 
 
-            const raw = await fetchText(api, 25000);
+            const raw = await fetchText(api, 10000);
 
 
 
@@ -5416,6 +5416,8 @@
 
 
             if (!targetUrl || !/^https?:\/\//i.test(targetUrl)) return;
+            if (!silent && window.__lastMetaFetchUrl === targetUrl && Date.now() - (window.__lastMetaFetchAt || 0) < 3000) return;
+            if (!silent) { window.__lastMetaFetchUrl = targetUrl; window.__lastMetaFetchAt = Date.now(); }
 
 
 
@@ -5535,97 +5537,39 @@
 
 
 
-            const attempts = [
-
-
-
-                ['Codetabs Proxy', async () => parseArticleHtml(await fetchText(`https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(targetUrl)}`, 15000), targetUrl)],
-
-
-
-                ['AllOrigins Raw', async () => parseArticleHtml(await fetchText(`https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`, 15000), targetUrl)],
-
-
-
+            const parallelAttempts = [
+                ['Codetabs Proxy', async () => parseArticleHtml(await fetchText(`https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(targetUrl)}`, 8000), targetUrl)],
+                ['AllOrigins Raw', async () => parseArticleHtml(await fetchText(`https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`, 8000), targetUrl)],
                 ['SNS형 메타데이터 서버', () => fetchMicrolinkMetadata(targetUrl)],
-
-
-
-                ['CorsProxy', async () => parseArticleHtml(await fetchText(`https://corsproxy.io/?url=${encodeURIComponent(targetUrl)}`, 15000), targetUrl)],
-
-
-
-                ['Jina Reader', async () => parseJinaMarkdown(await fetchText(`https://r.jina.ai/${targetUrl}`, 20000), targetUrl)],
-
-
-
+                ['CorsProxy', async () => parseArticleHtml(await fetchText(`https://corsproxy.io/?url=${encodeURIComponent(targetUrl)}`, 8000), targetUrl)],
+                ['Jina Reader', async () => parseJinaMarkdown(await fetchText(`https://r.jina.ai/${targetUrl}`, 9000), targetUrl)],
                 ['AllOrigins JSON', async () => {
-
-
-
-                    const data = JSON.parse(await fetchText(`https://api.allorigins.win/get?url=${encodeURIComponent(targetUrl)}`, 15000));
-
-
-
+                    const data = JSON.parse(await fetchText(`https://api.allorigins.win/get?url=${encodeURIComponent(targetUrl)}`, 8000));
                     return parseArticleHtml(data.contents || '', targetUrl);
-
-
-
-                }],
-
-
-
-                ['직접 접속', async () => parseArticleHtml(await fetchText(targetUrl), targetUrl)]
-
-
-
+                }]
             ];
 
-
-
-
-
-
-
             let result = null, used = '';
-
-
-
-            for (const [label, fn] of attempts) {
-
-
-
-                try {
-
-
-
+            try {
+                const winner = await Promise.any(parallelAttempts.map(async ([label, fn]) => {
                     const r = await fn();
-
-
-
                     if (r && ((r.title && isUsableArticleTitle(r.title, targetUrl)) || r.image || r.description)) {
-
-
-
-                        result = r; used = label; break;
-
-
-
+                        return { r, label };
                     }
-
-
-
-                } catch (e) { console.warn(`${label} 실패:`, e); }
-
-
-
+                    throw new Error(`${label} 응답이 비어 있습니다.`);
+                }));
+                result = winner.r;
+                used = winner.label;
+            } catch (e) {
+                console.warn('병렬 프록시 조회 실패, 직접 접속 시도:', e);
+                try {
+                    const r = await parseArticleHtml(await fetchText(targetUrl, 5000), targetUrl);
+                    if (r && ((r.title && isUsableArticleTitle(r.title, targetUrl)) || r.image || r.description)) {
+                        result = r;
+                        used = '직접 접속';
+                    }
+                } catch (err) { console.warn('직접 접속 실패:', err); }
             }
-
-
-
-
-
-
 
             if (result) {
 
