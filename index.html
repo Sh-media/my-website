@@ -12580,16 +12580,26 @@ function cancelBannerEdit() {
                 const toggleBtn = document.getElementById('curationTogglePushBtn');
                 const statusTxt = document.getElementById('curationSubStatusText');
                 if (toggleBtn && statusTxt) {
+                    const osReadySub = isOneSignalReallySubscribed();
                     if (isRequestingPush) {
-                        toggleBtn.className = 'hidden';
-                        statusTxt.textContent = '브라우저 알림 팝업에서 "허용"을 눌러주세요.';
-                    } else if (sub && pushGranted) {
+                        toggleBtn.textContent = '연결 중...';
+                        toggleBtn.disabled = true;
+                        toggleBtn.className = 'text-xs font-semibold px-4 py-2.5 min-h-[40px] rounded-lg bg-slate-300 text-slate-600 transition cursor-wait';
+                        statusTxt.textContent = '알림 서버에 구독을 등록하고 있습니다...';
+                    } else if (sub && pushGranted && osReadySub) {
+                        toggleBtn.disabled = false;
                         toggleBtn.textContent = '구독 해지';
                         toggleBtn.className = 'text-xs font-semibold px-4 py-2.5 min-h-[40px] rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 transition cursor-pointer touch-manipulation select-none active:scale-95';
                         statusTxt.textContent = unseen > 0
                             ? ('새 큐레이션 기사 ' + unseen + '건이 올라왔습니다.')
                             : '폰·PC 푸시 알림을 정상 구독 중입니다.';
+                    } else if (sub && pushGranted && !osReadySub) {
+                        toggleBtn.disabled = false;
+                        toggleBtn.textContent = '푸시 알림 다시 켜기';
+                        toggleBtn.className = 'text-xs font-semibold px-4 py-2.5 min-h-[40px] rounded-lg bg-brand-700 hover:bg-brand-800 text-white transition cursor-pointer touch-manipulation select-none active:scale-95';
+                        statusTxt.textContent = '브라우저 권한은 켜져 있지만 알림 서버 등록이 끊겨 있습니다. 버튼을 눌러 다시 등록해 주세요.';
                     } else if (sub && !pushGranted) {
+                        toggleBtn.disabled = false;
                         toggleBtn.textContent = '푸시 알림 켜기';
                         toggleBtn.className = 'text-xs font-semibold px-4 py-2.5 min-h-[40px] rounded-lg bg-brand-700 hover:bg-brand-800 text-white transition cursor-pointer touch-manipulation select-none active:scale-95';
                         statusTxt.textContent = '알림 권한이 허용되지 않아 폰·PC 팝업이 오지 않습니다. "푸시 알림 켜기"를 눌러 허용해 주세요.';
@@ -12617,6 +12627,22 @@ function cancelBannerEdit() {
                 });
             }
 
+            function withTimeout(promise, ms, msg) {
+                return Promise.race([
+                    Promise.resolve(promise),
+                    new Promise((_, reject) => setTimeout(() => reject(new Error(msg || '시간 초과')), ms))
+                ]);
+            }
+
+            function isOneSignalReallySubscribed() {
+                try {
+                    const ps = window.OneSignal && window.OneSignal.User && window.OneSignal.User.PushSubscription;
+                    return Boolean(ps && ps.optedIn && ps.id);
+                } catch (e) {
+                    return false;
+                }
+            }
+
             window.syncSubscribeStateFromOneSignal = async function(OneSignal) {
                 try {
                     const ps = OneSignal && OneSignal.User && OneSignal.User.PushSubscription;
@@ -12626,7 +12652,8 @@ function cancelBannerEdit() {
                         if (!getSeenIds()) saveSeenIds(getCurrentArticles().map(a => a.id).filter(Boolean));
                     } else if (localStorage.getItem(SUB_KEY) === '1' && hasPushPermission()) {
                         try {
-                            await ps.optIn();
+                            localStorage.removeItem('os_optedOut');
+                            await withTimeout(ps.optIn(), 6000, '자동 구독 시간 초과');
                             if (OneSignal.User.addTag) OneSignal.User.addTag('curation', 'siheung');
                         } catch (err) {
                             console.warn('OneSignal auto optIn:', err);
@@ -12663,18 +12690,23 @@ function cancelBannerEdit() {
                     return;
                 }
 
+                if (isRequestingPush) return;
+                isRequestingPush = true;
+                window.updateCurationSubscribeUI();
                 try {
+                    if (typeof showToast === 'function') {
+                        showToast('알림 구독을 연결하는 중입니다...');
+                    }
                     const OneSignal = await getOneSignalReady();
                     if (!hasPushPermission()) {
                         if (OneSignal.Notifications && typeof OneSignal.Notifications.requestPermission === 'function') {
-                            await OneSignal.Notifications.requestPermission();
+                            await withTimeout(OneSignal.Notifications.requestPermission(), 15000, '알림 권한 요청 시간 초과');
                         } else if (typeof Notification !== 'undefined') {
-                            await Notification.requestPermission();
+                            await withTimeout(Notification.requestPermission(), 15000, '알림 권한 요청 시간 초과');
                         }
                     }
                     if (!hasPushPermission()) {
                         localStorage.removeItem(SUB_KEY);
-                        window.updateCurationSubscribeUI();
                         const denied = typeof Notification !== 'undefined' && Notification.permission === 'denied';
                         if (typeof showToast === 'function') {
                             showToast(denied
@@ -12683,43 +12715,47 @@ function cancelBannerEdit() {
                         }
                         return;
                     }
+                    try { localStorage.removeItem('os_optedOut'); } catch (e) {}
                     if (OneSignal.User && OneSignal.User.PushSubscription && typeof OneSignal.User.PushSubscription.optIn === 'function') {
-                        await OneSignal.User.PushSubscription.optIn();
+                        await withTimeout(OneSignal.User.PushSubscription.optIn(), 8000, '알림 서버 등록 응답 시간 초과');
                     }
                     if (OneSignal.User && typeof OneSignal.User.addTag === 'function') {
                         OneSignal.User.addTag('curation', 'siheung');
                     }
                     // Brief wait for OneSignal subscription id sync
                     let ps = OneSignal.User && OneSignal.User.PushSubscription;
-                    for (let i = 0; i < 6 && !(ps && ps.optedIn && ps.id); i++) {
+                    for (let i = 0; i < 8 && !(ps && ps.optedIn && ps.id); i++) {
                         await new Promise(r => setTimeout(r, 500));
                         ps = OneSignal.User && OneSignal.User.PushSubscription;
                     }
-                    if (ps && ps.optedIn) {
+                    if (ps && ps.optedIn && ps.id) {
                         localStorage.setItem(SUB_KEY, '1');
                         if (!getSeenIds()) saveSeenIds(getCurrentArticles().map(a => a.id).filter(Boolean));
-                        window.updateCurationSubscribeUI();
                         if (typeof showToast === 'function') {
                             showToast('시흥시 뉴스큐레이션 푸시 알림 구독이 완료되었습니다!');
                         }
                     } else {
                         localStorage.removeItem(SUB_KEY);
-                        window.updateCurationSubscribeUI();
                         if (typeof showToast === 'function') {
-                            showToast('알림 권한은 켜졌지만 구독 서버 등록이 완료되지 않았습니다. 잠시 후 다시 눌러 주세요.');
+                            showToast('알림 권한은 켜졌지만 서버 등록이 완료되지 않았습니다. 앱을 완전히 닫았다 열어 다시 눌러 주세요.');
                         }
                     }
                 } catch (e) {
                     console.warn('enablePushSubscription:', e);
                     localStorage.removeItem(SUB_KEY);
-                    window.updateCurationSubscribeUI();
                     if (typeof showToast === 'function') {
-                        showToast('알림 등록 중 오류가 발생했습니다. 크롬/삼성인터넷/사파리로 다시 시도해 주세요.');
+                        const msg = (e && e.message && e.message.includes('시간 초과'))
+                            ? '알림 서버 응답이 지연되고 있습니다. 앱을 완전히 닫았다 다시 열어 눌러 주세요.'
+                            : '알림 등록 중 오류가 발생했습니다. 크롬/삼성인터넷/사파리로 다시 시도해 주세요.';
+                        showToast(msg);
                     }
+                } finally {
+                    isRequestingPush = false;
+                    window.updateCurationSubscribeUI();
                 }
             }
             window.toggleCurationSubscription = async function() {
-                if (isSubscribed() && !hasPushPermission()) {
+                if (isSubscribed() && (!hasPushPermission() || !isOneSignalReallySubscribed())) {
                     await enablePushSubscription();
                 } else if (isSubscribed()) {
                     localStorage.removeItem(SUB_KEY);
