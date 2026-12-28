@@ -12495,31 +12495,61 @@ function cancelBannerEdit() {
                 }
             };
 
-            window.syncSubscribeStateFromOneSignal = function(OneSignal) {
-                try {
-                    if (OneSignal && OneSignal.User && OneSignal.User.PushSubscription && OneSignal.User.PushSubscription.optedIn) {
-                        localStorage.setItem(SUB_KEY, '1');
-                        if (!getSeenIds()) {
-                            saveSeenIds(getCurrentArticles().map(a => a.id).filter(Boolean));
-                        }
-                        window.updateCurationSubscribeUI();
+            function getOneSignalReady() {
+                return new Promise((resolve, reject) => {
+                    let done = false;
+                    const timer = setTimeout(() => {
+                        if (!done) { done = true; reject(new Error('OneSignal SDK 응답 시간 초과')); }
+                    }, 12000);
+                    if (window.OneSignal && window.OneSignal.User && window.OneSignal.Notifications) {
+                        done = true; clearTimeout(timer); resolve(window.OneSignal); return;
                     }
-                } catch (e) {}
+                    window.OneSignalDeferred = window.OneSignalDeferred || [];
+                    window.OneSignalDeferred.push(function(OneSignal) {
+                        if (!done) { done = true; clearTimeout(timer); resolve(OneSignal); }
+                    });
+                });
+            }
+
+            window.syncSubscribeStateFromOneSignal = async function(OneSignal) {
+                try {
+                    const ps = OneSignal && OneSignal.User && OneSignal.User.PushSubscription;
+                    if (!ps) return;
+                    if (ps.optedIn && ps.id) {
+                        localStorage.setItem(SUB_KEY, '1');
+                        if (!getSeenIds()) saveSeenIds(getCurrentArticles().map(a => a.id).filter(Boolean));
+                    } else if (localStorage.getItem(SUB_KEY) === '1' && hasPushPermission()) {
+                        try {
+                            await ps.optIn();
+                            if (OneSignal.User.addTag) OneSignal.User.addTag('curation', 'siheung');
+                        } catch (err) {
+                            console.warn('OneSignal auto optIn:', err);
+                        }
+                        if (!(ps.optedIn && ps.id)) localStorage.removeItem(SUB_KEY);
+                    }
+                    if (typeof ps.addEventListener === 'function') {
+                        ps.addEventListener('change', function(ev) {
+                            const curr = ev && ev.current;
+                            if (curr && curr.optedIn && curr.id) localStorage.setItem(SUB_KEY, '1');
+                            else if (curr && curr.optedIn === false) localStorage.removeItem(SUB_KEY);
+                            window.updateCurationSubscribeUI();
+                        });
+                    }
+                    window.updateCurationSubscribeUI();
+                } catch (e) {
+                    console.warn('syncSubscribeStateFromOneSignal:', e);
+                }
             };
 
             async function enablePushSubscription() {
                 const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
                 const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
                 const iosHint = document.getElementById('curationIosHint');
-                if (iosHint) {
-                    iosHint.classList.toggle('hidden', !(isIOS && !isStandalone));
-                }
+                if (iosHint) iosHint.classList.toggle('hidden', !(isIOS && !isStandalone));
 
                 if (isIOS && !isStandalone) {
                     localStorage.setItem(SUB_KEY, '1');
-                    if (!getSeenIds()) {
-                        saveSeenIds(getCurrentArticles().map(a => a.id).filter(Boolean));
-                    }
+                    if (!getSeenIds()) saveSeenIds(getCurrentArticles().map(a => a.id).filter(Boolean));
                     window.updateCurationSubscribeUI();
                     if (typeof showToast === 'function') {
                         showToast('아이폰은 사파리 공유(⬆️) → 홈 화면에 추가 후 열어야 폰 알림이 옵니다.');
@@ -12527,54 +12557,61 @@ function cancelBannerEdit() {
                     return;
                 }
 
-                if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
-                    try {
-                        await Notification.requestPermission();
-                    } catch (e) {
-                        console.warn('Native Notification.requestPermission:', e);
-                    }
-                }
-                const pushOk = hasPushPermission();
-
-                const syncOneSignal = async (OneSignal) => {
-                    try {
-                        if (pushOk && OneSignal.User && OneSignal.User.PushSubscription && typeof OneSignal.User.PushSubscription.optIn === 'function') {
-                            await OneSignal.User.PushSubscription.optIn();
+                try {
+                    const OneSignal = await getOneSignalReady();
+                    if (!hasPushPermission()) {
+                        if (OneSignal.Notifications && typeof OneSignal.Notifications.requestPermission === 'function') {
+                            await OneSignal.Notifications.requestPermission();
+                        } else if (typeof Notification !== 'undefined') {
+                            await Notification.requestPermission();
                         }
-                        if (pushOk && OneSignal.User && typeof OneSignal.User.addTag === 'function') {
-                            OneSignal.User.addTag('curation', 'siheung');
+                    }
+                    if (!hasPushPermission()) {
+                        localStorage.removeItem(SUB_KEY);
+                        window.updateCurationSubscribeUI();
+                        const denied = typeof Notification !== 'undefined' && Notification.permission === 'denied';
+                        if (typeof showToast === 'function') {
+                            showToast(denied
+                                ? '알림 권한이 차단되어 있습니다. 브라우저/앱 설정에서 알림을 허용해 주세요.'
+                                : '알림 허용 팝업에서 "허용"을 눌러야 알림을 받을 수 있습니다.');
                         }
-                    } catch (e) {
-                        console.warn('OneSignal sync:', e);
+                        return;
                     }
-                };
-                if (window.OneSignal && window.OneSignal.User) {
-                    syncOneSignal(window.OneSignal);
-                } else if (window.OneSignalDeferred) {
-                    window.OneSignalDeferred.push(syncOneSignal);
-                }
-
-                if (pushOk) {
-                    localStorage.setItem(SUB_KEY, '1');
-                    if (!getSeenIds()) {
-                        saveSeenIds(getCurrentArticles().map(a => a.id).filter(Boolean));
+                    if (OneSignal.User && OneSignal.User.PushSubscription && typeof OneSignal.User.PushSubscription.optIn === 'function') {
+                        await OneSignal.User.PushSubscription.optIn();
                     }
-                    window.updateCurationSubscribeUI();
-                    if (typeof showToast === 'function') {
-                        showToast('시흥시 뉴스큐레이션 푸시 알림 구독이 완료되었습니다!');
+                    if (OneSignal.User && typeof OneSignal.User.addTag === 'function') {
+                        OneSignal.User.addTag('curation', 'siheung');
                     }
-                } else {
+                    // Brief wait for OneSignal subscription id sync
+                    let ps = OneSignal.User && OneSignal.User.PushSubscription;
+                    for (let i = 0; i < 6 && !(ps && ps.optedIn && ps.id); i++) {
+                        await new Promise(r => setTimeout(r, 500));
+                        ps = OneSignal.User && OneSignal.User.PushSubscription;
+                    }
+                    if (ps && ps.optedIn) {
+                        localStorage.setItem(SUB_KEY, '1');
+                        if (!getSeenIds()) saveSeenIds(getCurrentArticles().map(a => a.id).filter(Boolean));
+                        window.updateCurationSubscribeUI();
+                        if (typeof showToast === 'function') {
+                            showToast('시흥시 뉴스큐레이션 푸시 알림 구독이 완료되었습니다!');
+                        }
+                    } else {
+                        localStorage.removeItem(SUB_KEY);
+                        window.updateCurationSubscribeUI();
+                        if (typeof showToast === 'function') {
+                            showToast('알림 권한은 켜졌지만 구독 서버 등록이 완료되지 않았습니다. 잠시 후 다시 눌러 주세요.');
+                        }
+                    }
+                } catch (e) {
+                    console.warn('enablePushSubscription:', e);
                     localStorage.removeItem(SUB_KEY);
                     window.updateCurationSubscribeUI();
                     if (typeof showToast === 'function') {
-                        const denied = typeof Notification !== 'undefined' && Notification.permission === 'denied';
-                        showToast(denied
-                            ? '알림 권한이 차단되어 있습니다. 브라우저 설정에서 알림을 허용해 주세요.'
-                            : '알림 허용 팝업에서 "허용"을 눌러야 폰·PC 알림을 받을 수 있습니다.');
+                        showToast('알림 등록 중 오류가 발생했습니다. 크롬/삼성인터넷/사파리로 다시 시도해 주세요.');
                     }
                 }
             }
-
             window.toggleCurationSubscription = async function() {
                 if (isSubscribed() && !hasPushPermission()) {
                     await enablePushSubscription();
