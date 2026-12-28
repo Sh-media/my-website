@@ -4810,6 +4810,98 @@
 
 
 
+        const PRESS_DOMAIN_MAP = {
+            'radio20.net': '시흥미디어',
+            'culturein.co.kr': '컬쳐인시흥',
+            'shnews.net': '시흥신문',
+            'shjn.co.kr': '시흥저널',
+            'kyeonggi.com': '경기일보',
+            'kyeongin.com': '경인일보',
+            'incheonilbo.com': '인천일보',
+            'joongboo.com': '중부일보',
+            'ajunews.com': '아주경제',
+            'newsclaim.co.kr': '뉴스클레임',
+            'yna.co.kr': '연합뉴스',
+            'newsis.com': '뉴시스',
+            'news1.kr': '뉴스1',
+            'chosun.com': '조선일보',
+            'joongang.co.kr': '중앙일보',
+            'donga.com': '동아일보',
+            'hani.co.kr': '한겨레',
+            'khan.co.kr': '경향신문',
+            'kmib.co.kr': '국민일보',
+            'kukinews.com': '국민일보',
+            'segye.com': '세계일보',
+            'seoul.co.kr': '서울신문',
+            'munhwa.com': '문화일보',
+            'hankookilbo.com': '한국일보',
+            'hankyung.com': '한국경제',
+            'mk.co.kr': '매일경제',
+            'sedaily.com': '서울경제',
+            'fnnews.com': '파이낸셜뉴스',
+            'mt.co.kr': '머니투데이',
+            'edaily.co.kr': '이데일리',
+            'heraldcorp.com': '헤럴드경제',
+            'asiae.co.kr': '아시아경제',
+            'viva100.com': '브릿지경제',
+            'kbs.co.kr': 'KBS',
+            'imbc.com': 'MBC',
+            'mbc.co.kr': 'MBC',
+            'sbs.co.kr': 'SBS',
+            'ytn.co.kr': 'YTN',
+            'jtbc.co.kr': 'JTBC',
+            'yonhapnewstv.co.kr': '연합뉴스TV',
+            'ohmynews.com': '오마이뉴스',
+            'pressian.com': '프레시안',
+            'mediatoday.co.kr': '미디어오늘',
+            'nocutnews.co.kr': '노컷뉴스',
+            'zdnet.co.kr': '지디넷코리아',
+            'etnews.com': '전자신문',
+            'youtube.com': 'YouTube',
+            'youtu.be': 'YouTube'
+        };
+
+        function extractPressFromUrl(targetUrl) {
+            try {
+                const host = new URL(targetUrl).hostname.toLowerCase().replace(/^(www|m|news|media)\./, '');
+                for (const [domain, name] of Object.entries(PRESS_DOMAIN_MAP)) {
+                    if (host === domain || host.endsWith('.' + domain)) return name;
+                }
+            } catch (e) {}
+            return '';
+        }
+
+        function cleanPressName(raw) {
+            if (!raw) return '';
+            let s = String(raw).trim().replace(/\s+/g, ' ');
+            s = s.split(/\s*[|·—]\s*/)[0].trim();
+            if (s.length > 25) return '';
+            return s;
+        }
+
+        function resolvePressName(targetUrl, siteName = '') {
+            const mapped = extractPressFromUrl(targetUrl);
+            if (mapped) return mapped;
+            const cleaned = cleanPressName(siteName);
+            if (cleaned) return cleaned;
+            try {
+                return new URL(targetUrl).hostname.toLowerCase().replace(/^(www|m)\./, '');
+            } catch (e) {}
+            return '';
+        }
+
+        function applyDetectedPress(pressName) {
+            if (!pressName) return;
+            const selectEl = document.getElementById('inputPressSelect');
+            const inputEl = document.getElementById('inputPressName');
+            if (!inputEl) return;
+            inputEl.value = pressName;
+            if (selectEl) {
+                const hasOpt = Array.from(selectEl.options).some(opt => opt.value === pressName && opt.value !== 'custom');
+                selectEl.value = hasOpt ? pressName : 'custom';
+            }
+        }
+
         function parseArticleHtml(htmlText, targetUrl) {
 
 
@@ -5138,7 +5230,9 @@
 
 
 
-            return { title, image, description };
+            const siteName = getMeta('og:site_name', 'application-name', 'publisher', 'twitter:app:name:iphone') || '';
+
+            return { title, image, description, press: resolvePressName(targetUrl, siteName) };
 
 
 
@@ -5270,7 +5364,7 @@
 
 
 
-            return { title, image: unique[0] || '', description };
+            return { title, image: unique[0] || '', description, press: resolvePressName(targetUrl, '') };
 
 
 
@@ -5382,7 +5476,9 @@
 
 
 
-            return { title: cleanArticleTitle(title), image, description };
+            const siteName = d.publisher || d.meta?.publisher || d.opengraph?.site_name || '';
+
+            return { title: cleanArticleTitle(title), image, description, press: resolvePressName(targetUrl, siteName) };
 
 
 
@@ -5416,7 +5512,11 @@
 
 
 
-            if (!silent) statusElem.classList.remove('hidden');
+            if (!silent) {
+                statusElem.classList.remove('hidden');
+                const instantPress = extractPressFromUrl(targetUrl);
+                if (instantPress) applyDetectedPress(instantPress);
+            }
 
 
 
@@ -5472,7 +5572,8 @@
 
 
 
-                    description: title ? `${title} (YouTube 영상)` : 'YouTube 영상'
+                    description: title ? `${title} (YouTube 영상)` : 'YouTube 영상',
+                    press: 'YouTube'
 
 
 
@@ -5508,6 +5609,7 @@
 
 
 
+                    applyDetectedPress('YouTube');
                     showToast('YouTube 영상 썸네일과 제목을 가져왔습니다.');
 
 
@@ -5594,7 +5696,11 @@
 
 
 
-                if (!silent) showToast(`기사 제목과 대표 이미지를 가져왔습니다. (${used})`);
+                if (!silent) {
+                    const detectedPress = result.press || resolvePressName(targetUrl, '');
+                    if (detectedPress) applyDetectedPress(detectedPress);
+                    showToast(`기사 제목과 대표 이미지를 가져왔습니다. (${used})`);
+                }
 
 
 
