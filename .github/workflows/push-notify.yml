@@ -29,8 +29,8 @@ jobs:
           const appId = process.env.ONESIGNAL_APP_ID || 'de1e3f49-07ea-4df7-905c-c9df5ade3aed';
           const apiKey = process.env.ONESIGNAL_REST_API_KEY;
           if (!apiKey) {
-            console.log('ONESIGNAL_REST_API_KEY secret is not set. Skipping push.');
-            process.exit(0);
+            console.error('ONESIGNAL_REST_API_KEY secret is not set.');
+            process.exit(1);
           }
 
           let prev = [];
@@ -87,5 +87,18 @@ jobs:
             const out = await res.text();
             console.log('OneSignal response:', res.status, out);
             if (!res.ok) process.exit(1);
+
+            let data = {};
+            try {
+              data = JSON.parse(out);
+            } catch (e) {
+              console.error('OneSignal response is not valid JSON.');
+              process.exit(1);
+            }
+            const hasErrors = Array.isArray(data.errors) ? data.errors.length > 0 : Boolean(data.errors);
+            if (hasErrors || !data.id || data.recipients === 0) {
+              console.error('OneSignal push delivery failed:', out);
+              process.exit(1);
+            }
           })();
           EOF
