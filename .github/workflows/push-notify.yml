@@ -54,6 +54,9 @@ jobs:
           const bodyText = added.length === 1
             ? `[${first.press || '시흥미디어'}] ${first.title}`
             : `[${first.press || '시흥미디어'}] ${first.title} 외 ${added.length - 1}건`;
+          const launchUrl = (added.length === 1 && first.url)
+            ? first.url
+            : 'https://sh-media.github.io/my-website/';
 
           (async () => {
             const res = await fetch('https://api.onesignal.com/notifications', {
@@ -66,6 +69,10 @@ jobs:
                 app_id: appId,
                 target_channel: 'push',
                 included_segments: ['Total Users'],
+                priority: 10,
+                ttl: 86400,
+                chrome_web_icon: 'https://sh-media.github.io/my-website/icon-192.png',
+                firefox_icon: 'https://sh-media.github.io/my-website/icon-192.png',
                 headings: {
                   en: '시흥시 뉴스큐레이션 새 기사',
                   ko: '시흥시 뉴스큐레이션 새 기사'
@@ -74,7 +81,7 @@ jobs:
                   en: bodyText,
                   ko: bodyText
                 },
-                url: 'https://sh-media.github.io/my-website/'
+                url: launchUrl
               })
             });
             const out = await res.text();
