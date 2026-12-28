@@ -65,7 +65,7 @@ jobs:
               body: JSON.stringify({
                 app_id: appId,
                 target_channel: 'push',
-                included_segments: ['Total Subscriptions'],
+                included_segments: ['Total Users'],
                 headings: {
                   en: '시흥시 뉴스큐레이션 새 기사',
                   ko: '시흥시 뉴스큐레이션 새 기사'
