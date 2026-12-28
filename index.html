@@ -12698,17 +12698,24 @@ function cancelBannerEdit() {
                 isRequestingPush = true;
                 window.updateCurationSubscribeUI();
                 try {
+                    // 모바일 사용자 제스처 유지를 위해 SDK 대기 전 알림 권한을 먼저 요청
+                    if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
+                        await withTimeout(Notification.requestPermission(), 15000, '알림 권한 요청 시간 초과');
+                    }
+                    if (!hasPushPermission()) {
+                        localStorage.removeItem(SUB_KEY);
+                        const denied = typeof Notification !== 'undefined' && Notification.permission === 'denied';
+                        if (typeof showToast === 'function') {
+                            showToast(denied
+                                ? '알림 권한이 차단되어 있습니다. 브라우저/앱 설정에서 알림을 허용해 주세요.'
+                                : '알림 허용 팝업에서 "허용"을 눌러야 알림을 받을 수 있습니다.');
+                        }
+                        return;
+                    }
                     if (typeof showToast === 'function') {
                         showToast('알림 구독을 연결하는 중입니다...');
                     }
                     const OneSignal = await getOneSignalReady();
-                    if (!hasPushPermission()) {
-                        if (OneSignal.Notifications && typeof OneSignal.Notifications.requestPermission === 'function') {
-                            await withTimeout(OneSignal.Notifications.requestPermission(), 15000, '알림 권한 요청 시간 초과');
-                        } else if (typeof Notification !== 'undefined') {
-                            await withTimeout(Notification.requestPermission(), 15000, '알림 권한 요청 시간 초과');
-                        }
-                    }
                     if (!hasPushPermission()) {
                         localStorage.removeItem(SUB_KEY);
                         const denied = typeof Notification !== 'undefined' && Notification.permission === 'denied';
