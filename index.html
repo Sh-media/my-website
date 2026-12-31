@@ -1780,9 +1780,9 @@
 
             <div class="flex-grow border-t-2 border-slate-900"></div>
 
-            <button id="curationInlineSubBtn" onclick="handleCurationSubscribeClick()" class="relative shrink-0 inline-flex items-center gap-1.5 bg-white hover:bg-brand-50 text-slate-700 hover:text-brand-800 border border-slate-300 hover:border-brand-300 px-3.5 py-2 min-h-[38px] rounded-full text-xs font-semibold transition cursor-pointer touch-manipulation select-none active:scale-95">
+            <button id="curationInlineSubBtn" onclick="handleCurationSubscribeClick()" class="relative shrink-0 inline-flex items-center gap-1 bg-white hover:bg-brand-50 text-slate-700 hover:text-brand-800 border border-slate-300 hover:border-brand-300 px-2.5 py-1 min-h-[28px] rounded-full text-[11px] whitespace-nowrap font-semibold transition cursor-pointer touch-manipulation select-none active:scale-95">
                 <i id="curationInlineSubIcon" class="fa-regular fa-bell text-brand-700"></i>
-                <span id="curationInlineSubLabel">큐레이션 구독</span>
+                <span id="curationInlineSubLabel">구독</span>
                 <span id="curationInlineNewBadge" class="hidden inline-flex items-center justify-center min-w-[16px] h-[16px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-extrabold leading-none">N</span>
             </button>
 
@@ -12579,11 +12579,11 @@ function cancelBannerEdit() {
 
                 if (inBtn && inIcon && inLabel && inBadge) {
                     if (sub) {
-                        inBtn.className = 'relative shrink-0 inline-flex items-center gap-1.5 bg-brand-700 hover:bg-brand-800 text-white border border-brand-700 px-3.5 py-2 min-h-[38px] rounded-full text-xs font-semibold transition shadow-xs cursor-pointer touch-manipulation select-none active:scale-95'; inIcon.className = 'fa-solid fa-bell text-white';
-                        inLabel.textContent = '큐레이션 구독중';
+                        inBtn.className = 'relative shrink-0 inline-flex items-center gap-1 bg-brand-700 hover:bg-brand-800 text-white border border-brand-700 px-2.5 py-1 min-h-[28px] rounded-full text-[11px] whitespace-nowrap font-semibold transition shadow-xs cursor-pointer touch-manipulation select-none active:scale-95'; inIcon.className = 'fa-solid fa-bell text-white';
+                        inLabel.textContent = '구독중';
                     } else {
-                        inBtn.className = 'relative shrink-0 inline-flex items-center gap-1.5 bg-white hover:bg-brand-50 text-slate-700 hover:text-brand-800 border border-slate-300 hover:border-brand-300 px-3.5 py-2 min-h-[38px] rounded-full text-xs font-semibold transition cursor-pointer touch-manipulation select-none active:scale-95'; inIcon.className = 'fa-regular fa-bell text-brand-700';
-                        inLabel.textContent = '큐레이션 구독';
+                        inBtn.className = 'relative shrink-0 inline-flex items-center gap-1 bg-white hover:bg-brand-50 text-slate-700 hover:text-brand-800 border border-slate-300 hover:border-brand-300 px-2.5 py-1 min-h-[28px] rounded-full text-[11px] whitespace-nowrap font-semibold transition cursor-pointer touch-manipulation select-none active:scale-95'; inIcon.className = 'fa-regular fa-bell text-brand-700';
+                        inLabel.textContent = '구독';
                     }
                     if (unseen > 0) {
                         inBadge.textContent = 'N';
