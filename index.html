@@ -12579,10 +12579,10 @@ function cancelBannerEdit() {
 
                 if (inBtn && inIcon && inLabel && inBadge) {
                     if (sub) {
-                        inIcon.className = 'fa-solid fa-bell text-brand-700';
+                        inBtn.className = 'relative shrink-0 inline-flex items-center gap-1.5 bg-brand-700 hover:bg-brand-800 text-white border border-brand-700 px-3.5 py-2 min-h-[38px] rounded-full text-xs font-semibold transition shadow-xs cursor-pointer touch-manipulation select-none active:scale-95'; inIcon.className = 'fa-solid fa-bell text-white';
                         inLabel.textContent = '큐레이션 구독중';
                     } else {
-                        inIcon.className = 'fa-regular fa-bell text-brand-700';
+                        inBtn.className = 'relative shrink-0 inline-flex items-center gap-1.5 bg-white hover:bg-brand-50 text-slate-700 hover:text-brand-800 border border-slate-300 hover:border-brand-300 px-3.5 py-2 min-h-[38px] rounded-full text-xs font-semibold transition cursor-pointer touch-manipulation select-none active:scale-95'; inIcon.className = 'fa-regular fa-bell text-brand-700';
                         inLabel.textContent = '큐레이션 구독';
                     }
                     if (unseen > 0) {
