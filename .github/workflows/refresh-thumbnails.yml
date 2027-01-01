@@ -1,0 +1,62 @@
+name: Refresh Expiring Tistory Thumbnails
+
+on:
+  schedule:
+    # Run daily at 03:15 KST (18:15 UTC)
+    - cron: "15 18 * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Force refresh all signed thumbnail URLs even if not expiring soon"
+        required: false
+        default: "false"
+        type: string
+
+concurrency:
+  group: refresh-thumbnails
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Refresh expiring thumbnails in articles.json
+        env:
+          FORCE_REFRESH: ${{ github.event_name == 'workflow_dispatch' && inputs.force || 'false' }}
+          REFRESH_MARGIN_DAYS: "5"
+        run: python3 .github/scripts/refresh_thumbnails.py articles.json
+
+      - name: Commit updated articles.json without triggering push notifications
+        run: |
+          if git diff --quiet articles.json; then
+            echo "No thumbnail updates needed."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add articles.json
+          git commit -m "chore: refresh expiring thumbnail urls [skip ci]"
+          for i in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin main; then
+              echo "Pushed articles.json on attempt $i."
+              exit 0
+            fi
+            echo "Push conflict on attempt $i, retrying..."
+            sleep 2
+          done
+          echo "Failed to push articles.json after 3 attempts."
+          exit 1
