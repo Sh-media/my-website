@@ -5336,38 +5336,23 @@
 
 
 
-            const description = text
-
-
-
-                .replace(/^Title:.*$/gim, '')
-
-
-
-                .replace(/^URL:.*$/gim, '')
-
-
-
-                .replace(/^Source:.*$/gim, '')
-
-
-
-                .replace(/^#.*$/gm, '')
-
-
-
+            let bodyText = text;
+            const mdMarker = 'Markdown Content:';
+            const mdIdx = bodyText.indexOf(mdMarker);
+            if (mdIdx !== -1) {
+                bodyText = bodyText.slice(mdIdx + mdMarker.length);
+            } else {
+                bodyText = bodyText.replace(/^(?:Title|URL|URL Source|Source|Published Time|Final URL|Warning|Images|Links\/Buttons):.*$/gim, '');
+            }
+            const description = bodyText
+                .replace(/^(?:Title|URL|URL Source|Source|Published Time|Final URL|Warning):.*$/gim, '')
+                .replace(/\\([\[\]])/g, '$1')
                 .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
-
-
-
-                .replace(/\[[^\]]+\]\([^)]*\)/g, '')
-
-
-
+                .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+                .replace(/^#+\s*.*$/gm, '')
+                .replace(/^\s*[^\n]{1,30}\|\s*(?:입력|등록|수정|승인|작성)\s*:[^\n]*$/gim, '')
+                .replace(/^\s*(?:입력|등록|수정|승인|작성)\s*[:|]?\s*\d{4}[.\-/]\d{1,2}[.\-/]\d{1,2}[^\n]*$/gim, '')
                 .replace(/\n{2,}/g, '\n')
-
-
-
                 .trim().slice(0, 500);
 
 
