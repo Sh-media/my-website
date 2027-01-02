@@ -3060,7 +3060,7 @@
 
 
 
-        const SH_MEDIA_CACHE_KEY = 'siheung_bottom_latest_v5';
+        const SH_MEDIA_CACHE_KEY = 'siheung_bottom_latest_v6';
 
 
 
@@ -3596,7 +3596,7 @@
 
         function shClean(text) {
 
-            return decodeHtmlEntities(String(text || '')).replace(/\s+/g, ' ').trim();
+            return decodeHtmlEntities(String(text || '')).replace(/\\([\[\]()*_~`>#+=\-|{}])/g, '$1').replace(/\s+/g, ' ').trim();
 
         }
 
