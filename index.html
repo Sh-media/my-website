@@ -3782,7 +3782,7 @@
 
                 seen.add(id);
 
-                const raw = shClean(m[2]);
+                const raw = shClean(m[2]).replace(/\\([\[\]()*_~`>#+=\-|{}])/g, '$1');
 
                 let title = '';
 
